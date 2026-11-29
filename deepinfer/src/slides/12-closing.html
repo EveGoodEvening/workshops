@@ -1,0 +1,339 @@
+<style>
+/* ---------- cl-ideas ---------- */
+#cl-ideas .cl-rows { display: flex; flex-direction: column; gap: 14px; }
+#cl-ideas .cl-row { display: grid; grid-template-columns: 52px 250px 520px 1fr; column-gap: 28px; align-items: center; background: var(--surface); border-radius: 14px; padding: 12px 26px 12px 22px; height: 122px; }
+#cl-ideas .cl-no { font-family: var(--mono); font-size: 40px; font-weight: 600; color: var(--muted); }
+#cl-ideas .cl-idea { font-size: 35px; font-weight: 700; line-height: 1.25; }
+#cl-ideas .cl-ev { display: flex; flex-direction: column; gap: 8px; font-size: 24px; line-height: 1.3; color: var(--ink-2); }
+#cl-ideas .cl-ev div { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+#cl-ideas .cl-ev em { flex: 0 0 auto; font-style: normal; font-family: var(--mono); font-size: 21px; font-weight: 600; color: var(--surface); background: var(--ink-2); border-radius: 6px; padding: 1px 8px; }
+#cl-ideas .cl-ev code { font-size: 22px; }
+#cl-ideas svg text { font-size: 20px; }
+#cl-ideas svg .cl-solid { fill: var(--k); stroke: var(--k); stroke-width: 2.5; }
+#cl-ideas svg .cl-hollow { fill: none; stroke: var(--muted); stroke-width: 2.5; stroke-dasharray: 6 5; }
+#cl-ideas svg .cl-cell { fill: var(--line-2); stroke: var(--line); stroke-width: 2; }
+#cl-ideas .cite { right: 112px; line-height: 1.4; bottom: 66px; }
+#cl-ideas svg .cl-x { stroke: var(--entry); stroke-width: 4; stroke-linecap: round; }
+
+/* ---------- cl-read ---------- */
+#cl-read .cl-wrap { display: grid; grid-template-columns: 1000px 1fr; gap: 56px; align-items: start; }
+#cl-read .cl-route { position: relative; display: flex; flex-direction: column; gap: 12px; }
+#cl-read .cl-route::before { content: ""; position: absolute; left: 25px; top: 30px; bottom: 30px; width: 4px; background: var(--ink-2); border-radius: 2px; }
+#cl-read .cl-stop { display: grid; grid-template-columns: 54px 1fr; column-gap: 22px; align-items: center; height: 82px; }
+#cl-read .cl-dot { --k: var(--muted); --k-bg: var(--surface); position: relative; width: 54px; height: 54px; border-radius: 50%; background: var(--k-bg); border: 4px solid var(--k); color: var(--k); font-family: var(--mono); font-size: 26px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+#cl-read .cl-dot.k-cpu { --k: var(--cpu); --k-bg: var(--cpu-bg); }
+#cl-read .cl-dot.k-gpu { --k: var(--gpu); --k-bg: var(--gpu-bg); }
+#cl-read .cl-path { font-family: var(--mono); font-size: 25px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+#cl-read .cl-path span { font-family: var(--sans); font-weight: 400; font-size: 21px; color: var(--muted); margin-left: 14px; }
+#cl-read .cl-look { font-size: 23px; line-height: 1.35; color: var(--ink-2); white-space: nowrap; }
+#cl-read .cl-look code { font-size: 21px; }
+#cl-read .cl-side h3 { font-size: 30px; margin-bottom: 12px; }
+#cl-read .cl-side pre.code { font-size: 22px; line-height: 1.48; padding: 20px 24px; }
+#cl-read .cl-side .legend { margin-top: 26px; flex-direction: column; align-items: flex-start; gap: 12px; color: var(--ink-2); }
+#cl-read .cl-side .legend div { display: flex; align-items: center; gap: 14px; }
+#cl-read .cl-side .legend i { flex: 0 0 26px; height: 26px; border-radius: 50%; border: 4px solid var(--k); background: var(--k-bg); }
+
+/* ---------- cl-missing ---------- */
+#cl-missing svg text.cl-t { font-size: 23px; fill: var(--ink-2); }
+#cl-missing svg text.cl-h { font-size: 28px; font-weight: 600; }
+#cl-missing svg text.cl-q { font-family: var(--mono); font-size: 20px; fill: var(--muted); }
+#cl-missing svg .cl-miss { fill: var(--surface); stroke: var(--k, var(--ink-2)); stroke-width: 3; stroke-dasharray: 11 8; }
+#cl-missing svg .cl-kvw { fill: none; stroke: var(--kv); stroke-width: 7; }
+#cl-missing svg .cl-badge { fill: var(--ink); }
+#cl-missing svg text.cl-bn { fill: #fff; font-family: var(--mono); font-size: 23px; font-weight: 600; text-anchor: middle; }
+
+/* ---------- cl-end ---------- */
+#cl-end { justify-content: center; padding-left: 160px; }
+#cl-end .cl-thanks { font-size: 150px; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; margin: 0 0 22px; max-width: none; }
+#cl-end .lede { font-size: 40px; margin-bottom: 64px !important; }
+#cl-end .cl-links { display: grid; grid-template-columns: 560px 560px 420px; gap: 28px; }
+#cl-end .cl-link { border: 2.5px solid #3b4c6e; border-radius: 14px; padding: 20px 26px 22px; }
+#cl-end .cl-link span { display: block; font-size: 24px; color: #b9c5d9; margin-bottom: 8px; }
+#cl-end .cl-link b { display: block; font-family: var(--mono); font-size: 27px; font-weight: 500; white-space: nowrap; }
+#cl-end .cl-strip { display: grid; grid-template-columns: 17fr 29fr 27fr; gap: 14px; width: 1596px; margin-top: 64px; font-size: 24px; }
+#cl-end .cl-strip div { border-top: 10px solid var(--c); padding-top: 12px; color: var(--c); font-weight: 600; }
+#cl-end .cl-strip span { color: #93a3bd; font-weight: 400; margin-left: 12px; }
+</style>
+
+<section class="slide" id="cl-ideas" data-sec="收尾">
+  <h2>十一节讲下来，反复出现的其实只有五个想法</h2>
+  <div class="body">
+    <div class="cl-rows">
+
+      <div class="cl-row">
+        <div class="cl-no">1</div>
+        <svg class="frag" data-f="1" viewBox="0 0 250 92" width="250" height="92">
+          <text x="0" y="29" class="m">GPU</text>
+          <rect class="cl-solid k-gpu" x="56" y="6" width="190" height="34" rx="6"/>
+          <text x="0" y="75" class="m">CPU</text>
+          <rect class="shape k-cpu" x="56" y="52" width="72" height="34" rx="6"/>
+          <rect class="shape k-cpu" x="136" y="52" width="72" height="34" rx="6"/>
+        </svg>
+        <div class="cl-idea frag" data-f="1">把 CPU 的活藏进 GPU 的时间里</div>
+        <div class="cl-ev frag" data-f="1">
+          <div><em>04</em>GPU 跑 <code>forward(N)</code> 时，CPU 已经在排第 N+1 步</div>
+          <div><em>03</em>每步都跑的调度逻辑下沉到 C++，并释放 GIL</div>
+        </div>
+      </div>
+
+      <div class="cl-row">
+        <div class="cl-no">2</div>
+        <svg class="frag" data-f="2" viewBox="0 0 250 92" width="250" height="92">
+          <text x="0" y="57" class="m">CPU</text>
+          <path class="wire thin dash" d="M50,50 H112"/>
+          <path class="cl-x" d="M71,40 L91,60 M91,40 L71,60"/>
+          <rect class="shape k-gpu" x="120" y="22" width="126" height="64" rx="10"/>
+          <text x="183" y="62" text-anchor="middle" class="m b">GPU</text>
+          <path class="wire k-gpu" d="M150,22 C150,-6 216,-6 216,16" marker-end="url(#cl-id-a)"/>
+          <defs><marker id="cl-id-a" viewBox="0 0 12 12" refX="9" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#15223a"/></marker></defs>
+        </svg>
+        <div class="cl-idea frag" data-f="2">数据留在设备上，不绕回 CPU</div>
+        <div class="cl-ev frag" data-f="2">
+          <div><em>04</em>采样出的 token 直接 D2D 写进下一步的输入</div>
+          <div><em>08</em>每个请求验证几个草稿，由 GPU 上的 kernel 当场算</div>
+        </div>
+      </div>
+
+      <div class="cl-row">
+        <div class="cl-no">3</div>
+        <svg class="frag" data-f="3" viewBox="0 0 250 92" width="250" height="92">
+          <rect class="cl-hollow" x="2" y="6" width="244" height="34" rx="6"/>
+          <text x="124" y="30" text-anchor="middle">2,560 token × 20 层</text>
+          <rect class="cl-solid k-kv" x="2" y="52" width="14" height="34" rx="4"/>
+          <text x="28" y="76" class="b" style="fill:var(--kv)">128 token</text>
+        </svg>
+        <div class="cl-idea frag" data-f="3">用便宜的近似，换掉昂贵的精确</div>
+        <div class="cl-ev frag" data-f="3">
+          <div><em>07</em>bounded replay 只重放最后 128 个 token，窗口截在重放段里</div>
+          <div><em>07</em>KV cache 和 expert 权重压到 FP4 / FP8</div>
+        </div>
+      </div>
+
+      <div class="cl-row">
+        <div class="cl-no">4</div>
+        <svg class="frag" data-f="4" viewBox="0 0 250 92" width="250" height="92">
+          <g class="k-decode">
+            <rect class="cl-solid" x="2" y="6" width="34" height="34" rx="6"/><rect class="cl-solid" x="46" y="6" width="34" height="34" rx="6"/><rect class="cl-solid" x="90" y="6" width="34" height="34" rx="6"/><rect class="cl-solid" x="134" y="6" width="34" height="34" rx="6"/><rect class="cl-solid" x="178" y="6" width="34" height="34" rx="6"/>
+            <rect class="cl-solid" x="2" y="52" width="34" height="34" rx="6"/><rect class="cl-solid" x="46" y="52" width="34" height="34" rx="6"/>
+          </g>
+          <rect class="cl-hollow" x="90" y="52" width="34" height="34" rx="6"/><rect class="cl-hollow" x="134" y="52" width="34" height="34" rx="6"/><rect class="cl-hollow" x="178" y="52" width="34" height="34" rx="6"/>
+        </svg>
+        <div class="cl-idea frag" data-f="4">把算力给边际收益最高的地方</div>
+        <div class="cl-ev frag" data-f="4">
+          <div><em>08</em>变长验证：每步验证的草稿从 5 个降到 3.24–4.44 个</div>
+          <div><em>06</em>EPLB 给热点 expert 加副本，再定期重排</div>
+        </div>
+      </div>
+
+      <div class="cl-row">
+        <div class="cl-no">5</div>
+        <svg class="frag" data-f="5" viewBox="0 0 250 92" width="250" height="92">
+          <rect class="cl-cell" x="2" y="6" width="34" height="34" rx="6"/><rect class="cl-solid" style="--k:var(--ink)" x="42" y="6" width="34" height="34" rx="6"/>
+          <rect class="cl-cell" x="2" y="52" width="34" height="34" rx="6"/><rect class="cl-cell" x="42" y="52" width="34" height="34" rx="6"/>
+          <text x="112" y="56" text-anchor="middle" class="b" style="font-size:34px">=</text>
+          <rect class="cl-cell" x="146" y="6" width="34" height="34" rx="6"/><rect class="cl-cell" x="186" y="6" width="34" height="34" rx="6"/>
+          <rect class="cl-cell" x="146" y="52" width="34" height="34" rx="6"/><rect class="cl-solid" style="--k:var(--ink)" x="186" y="52" width="34" height="34" rx="6"/>
+        </svg>
+        <div class="cl-idea frag" data-f="5">确定性是做出来的特性</div>
+        <div class="cl-ev frag" data-f="5">
+          <div><em>09</em>随机数只由 <code>seq_seed</code> 和采样位置决定，和 batch 无关</div>
+          <div><em>11</em>回归测试比的是逐位相等：PPL 用 <code>==</code> 比，KL 上限是 0</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+  <div class="cite">doc/inference_deployment_qa.md:125, :237-241, :303-307, :324, :334 · deepinfer/utils.py:119 · README.md:27-28 · tests/models/test_kl.py:206</div>
+  <aside class="notes">
+    <p>细节讲了很多，最后收成五句话，读别的推理框架时一样用得上。</p>
+    <p>〔下一步〕第一句，把 CPU 的活藏进 GPU 的时间里。异步调度最典型，调度下沉到 C++、释放 GIL 也是同一个方向。</p>
+    <p>〔下一步〕第二句，数据留在设备上。回一次 CPU 就是一次同步，所以采样结果直接在显存里接到下一步。</p>
+    <p>〔下一步〕第三句，用便宜的近似换昂贵的精确。精确重建要两千五百多个 token 过二十层，bounded replay 只算一百二十八个。</p>
+    <p>〔下一步〕第四句，算力给边际收益最高的地方：验证哪些草稿、给哪个 expert 加副本，问的是同一件事。</p>
+    <p>〔下一步〕第五句，确定性是设计出来的，而且有逐位相等的测试守着。下一页说自己读代码从哪下手。</p>
+  </aside>
+</section>
+
+<section class="slide" id="cl-read">
+  <h2>想自己读：顺着请求走的方向，七站读完主干</h2>
+  <div class="body">
+    <div class="cl-wrap">
+      <div class="cl-route">
+        <div class="cl-stop">
+          <div class="cl-dot">1</div>
+          <div class="frag" data-f="1"><div class="cl-path">doc/inference_deployment_qa.md<span>配合 README.md</span></div>
+          <div class="cl-look">先读动机：每个设计为什么这么选，问答里逐条写了</div></div>
+        </div>
+        <div class="cl-stop">
+          <div class="cl-dot k-cpu">2</div>
+          <div class="frag" data-f="2"><div class="cl-path">examples/offline_inference.py<span>113 行</span></div>
+          <div class="cl-look">入口：起几个进程，然后调 <code>entrypoints/llm.py</code> 的 <code>LLM.generate</code>（:90）</div></div>
+        </div>
+        <div class="cl-stop">
+          <div class="cl-dot k-cpu">3</div>
+          <div class="frag" data-f="2"><div class="cl-path">deepinfer/engine/llm_engine.py<span>1,029 行</span></div>
+          <div class="cl-look"><code>add_request</code>（:472）和 <code>step</code>（:860）：一步里引擎做哪几件事</div></div>
+        </div>
+        <div class="cl-stop">
+          <div class="cl-dot k-cpu">4</div>
+          <div class="frag" data-f="2"><div class="cl-path">csrc/engine/scheduler.hpp<span>1,329 行</span></div>
+          <div class="cl-look"><code>_schedule</code>（:275）分到 <code>_schedule_prefill</code> 和 <code>_schedule_decode</code></div></div>
+        </div>
+        <div class="cl-stop">
+          <div class="cl-dot k-cpu">5</div>
+          <div class="frag" data-f="2"><div class="cl-path">deepinfer/worker/worker.py<span>283 行</span></div>
+          <div class="cl-look"><code>execute_model_step</code>（:89）：异步调度那段重排就在这个函数里</div></div>
+        </div>
+        <div class="cl-stop">
+          <div class="cl-dot k-gpu">6</div>
+          <div class="frag" data-f="3"><div class="cl-path">deepinfer/model_executor/models/deepseek.py<span>525 行</span></div>
+          <div class="cl-look"><code>DeepseekModel.forward</code>（:154），再顺着进 <code>decoder_layer.py</code></div></div>
+        </div>
+        <div class="cl-stop">
+          <div class="cl-dot k-gpu">7</div>
+          <div class="frag" data-f="3"><div class="cl-path">deepinfer/model_executor/layers/sampler.py<span>683 行</span></div>
+          <div class="cl-look"><code>Sampler.forward</code>（:114），再进 <code>tilelang_ops/</code> 里的融合采样 kernel</div></div>
+        </div>
+      </div>
+
+      <div class="cl-side frag" data-f="4">
+        <h3>先让它跑起来</h3>
+<pre class="code"><span class="cm"># 构建；Ascend 平台换成 ascend</span>
+<span class="kw">export</span> DEEPINFER_ACCELERATOR=nvidia
+./build.sh
+
+<span class="cm"># 跑通一次离线推理</span>
+python examples/offline_inference.py
+
+<span class="cm"># 量稳态吞吐</span>
+python examples/benchmark.py
+
+<span class="cm"># GPU 核心测试</span>
+python -m pytest -v -s -m ci tests</pre>
+        <div class="code-cap">README.md:61-62, :72 · examples/README.md:75 · CONTRIBUTING.md:47</div>
+        <div class="legend">
+          <div><i class="k-cpu"></i>2–5 站在 CPU 侧：Python 编排和 C++ 调度</div>
+          <div><i class="k-gpu"></i>6–7 站在设备侧：模型 forward 和采样 kernel</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cite">entrypoints/llm.py:90 · llm_engine.py:472, :860 · scheduler.hpp:275 · worker.py:89 · deepseek.py:154 · sampler.py:114</div>
+  <aside class="notes">
+    <p>想自己打开仓库的话，别从目录树开始翻，按请求走的方向读，一共七站。</p>
+    <p>〔下一步〕第一站不是代码，是部署问答文档。先知道每个设计为什么这么选，读代码会快很多。</p>
+    <p>〔下一步〕二到五站都在 CPU 侧：从离线推理的例子进去，到引擎的 <code>step</code>，到 C++ 调度器，最后是 Worker 的 <code>execute_model_step</code>。这个函数一百行左右，forward、上一步的后处理、采样的重排就在里面，值得逐行读。</p>
+    <p>〔下一步〕六、七两站才到设备侧：模型的 forward 和采样器，之后再按兴趣钻进 kernel。</p>
+    <p>〔下一步〕动手就是右边这四步。不过跑起来的是离线引擎，离线上服务还差几块，看下一页。</p>
+  </aside>
+</section>
+
+<section class="slide" id="cl-missing">
+  <h2>上生产还差三块，设计都写在部署问答文档里</h2>
+  <p class="lede">README 说这三样不在这次发布里；它们该怎么做，部署问答文档逐条回答了。</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 606" width="1696" height="606">
+      <defs>
+        <marker id="cl-ms-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#33415a"/></marker>
+        <marker id="cl-ms-b" viewBox="0 0 12 12" refX="8" refY="6" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1864ab"/></marker>
+      </defs>
+
+      <!-- base: what the repo has -->
+      <text x="0" y="118" class="b">请求</text>
+      <path class="wire" d="M62,110 H552" marker-end="url(#cl-ms-a)"/>
+      <path class="wire" d="M840,110 H1352" marker-end="url(#cl-ms-a)"/>
+      <rect class="shape k-prefill" x="560" y="10" width="280" height="200" rx="14"/>
+      <text x="700" y="78" text-anchor="middle" class="cl-h">Prefill 引擎</text>
+      <text x="700" y="122" text-anchor="middle" class="m" style="font-size:22px">EngineType.PROMPT</text>
+      <text x="700" y="168" text-anchor="middle" class="cl-t">仓库里有</text>
+      <rect class="shape k-decode" x="1360" y="10" width="330" height="200" rx="14"/>
+      <text x="1525" y="78" text-anchor="middle" class="cl-h">Decode 引擎</text>
+      <text x="1525" y="122" text-anchor="middle" class="m" style="font-size:22px">EngineType.COMPLETION</text>
+      <text x="1525" y="168" text-anchor="middle" class="cl-t">仓库里有</text>
+
+      <!-- 1: load balancers -->
+      <g class="frag" data-f="1">
+        <rect class="cl-miss" x="120" y="10" width="368" height="200" rx="14"/>
+        <circle class="cl-badge" cx="158" cy="50" r="19"/><text x="158" y="58" class="cl-bn">1</text>
+        <text x="190" y="60" class="cl-h">Prefill LB</text>
+        <text x="142" y="106" class="cl-t">按 context 长度分成 4 档</text>
+        <text x="142" y="142" class="cl-t">引擎按剩余配额主动来拉</text>
+        <text x="142" y="186" class="cl-q">问答 :137-143, :159</text>
+
+        <rect class="cl-miss" x="920" y="10" width="368" height="200" rx="14"/>
+        <circle class="cl-badge" cx="958" cy="50" r="19"/><text x="958" y="58" class="cl-bn">1</text>
+        <text x="990" y="60" class="cl-h">Decode LB</text>
+        <text x="942" y="106" class="cl-t">同时均衡请求数和 KV 总长度</text>
+        <text x="942" y="142" class="cl-t">要看全局，所以集中派发</text>
+        <text x="942" y="186" class="cl-q">问答 :147, :161</text>
+      </g>
+
+      <!-- 2: KV cache system -->
+      <g class="frag k-kv" data-f="2">
+        <rect class="cl-miss" x="560" y="336" width="1130" height="200" rx="14"/>
+        <circle class="cl-badge" cx="598" cy="376" r="19"/><text x="598" y="384" class="cl-bn">2</text>
+        <text x="630" y="386" class="cl-h">KV cache 系统</text>
+        <text x="582" y="430" class="cl-t">block KV 放在专用 3FS 集群：约 100 PiB SSD，TTL 为 agent 3 天、chatbot 7 天</text>
+        <text x="582" y="466" class="cl-t">任何 prefill 机器都能命中任何前缀，所以负载均衡不必考虑缓存在哪台机器</text>
+        <text x="582" y="512" class="cl-q">问答 :165-191</text>
+        <path class="cl-kvw" d="M640,336 V224" marker-end="url(#cl-ms-b)"/>
+        <text x="656" y="290" class="cl-t" style="fill:var(--kv)">读</text>
+        <path class="cl-kvw" d="M1610,210 V322" marker-end="url(#cl-ms-b)"/>
+        <text x="1626" y="276" class="cl-t" style="fill:var(--kv)">写</text>
+      </g>
+
+      <!-- 3: disaggregation -->
+      <g class="frag" data-f="3">
+        <path class="cl-kvw" d="M780,210 V286 H1440 V224" marker-end="url(#cl-ms-b)"/>
+        <circle class="cl-badge" cx="842" cy="252" r="19"/><text x="842" y="260" class="cl-bn">3</text>
+        <text x="874" y="262" class="cl-h">三段解耦部署</text>
+        <text x="1062" y="261" class="cl-t">P 算完把 KV 交给 D</text>
+        <text x="822" y="320" class="cl-q">README.md:41：引擎侧所需功能大部分已实现</text>
+      </g>
+
+      <!-- extra: autoscaling -->
+      <g class="frag" data-f="4">
+        <rect class="cl-miss" x="0" y="336" width="520" height="200" rx="14"/>
+        <text x="24" y="386" class="cl-h">再往外：扩缩容与容错</text>
+        <text x="24" y="430" class="cl-t">prefill 看未缓存 token 数，decode 看请求数</text>
+        <text x="24" y="466" class="cl-t">坏一张 GPU：按健康卡数重定 EP size</text>
+        <text x="24" y="512" class="cl-q">问答 :251-265</text>
+      </g>
+
+      <!-- legend -->
+      <rect class="shape" x="0" y="574" width="46" height="26" rx="6"/>
+      <text x="58" y="595" class="cl-t">实线：仓库里有</text>
+      <rect class="cl-miss" x="270" y="574" width="46" height="26" rx="6"/>
+      <text x="328" y="595" class="cl-t">虚线：这次没有开源</text>
+      <path class="cl-kvw" d="M590,587 H640"/>
+      <text x="652" y="595" class="cl-t">KV cache 的流向</text>
+    </svg>
+  </div>
+  <div class="cite">README.md:38-42 · doc/inference_deployment_qa.md:137-161, 165-191, 251-265 · deepinfer/engine/engine_type.py:11-13</div>
+  <aside class="notes">
+    <p>开场说过，开源的是引擎，不是整套服务。实线这两块是仓库里有的：只做 prefill 和只做 decode 的引擎，对应两种 <code>EngineType</code>。</p>
+    <p>〔下一步〕缺的第一块是负载均衡。prefill 引擎看自己的剩余配额来拉活；decode 请求一住很久，要看全局，所以集中派发。</p>
+    <p>〔下一步〕第二块是 KV cache 系统。block KV 放在专用存储集群上，任何机器都能命中任何前缀，负载均衡就不用管缓存在哪。</p>
+    <p>〔下一步〕第三块是三段解耦，也就是 P 把 KV 交给 D 这条路。README 说引擎侧需要的功能大部分已经实现，但整条解耦链路不在这次发布里。</p>
+    <p>〔下一步〕再往外是扩缩容和容错。代码没开，但问答文档写得很细，可以当设计说明书读。</p>
+  </aside>
+</section>
+
+<section class="slide dark" id="cl-end">
+  <h2 class="cl-thanks">谢谢，欢迎提问</h2>
+  <p class="lede">一个请求，三段路，五个想法。剩下的都在代码里。</p>
+  <div class="cl-links">
+    <div class="cl-link"><span>仓库</span><b>github.com/deepseek-ai/DeepInfer</b></div>
+    <div class="cl-link"><span>设计动机与线上部署</span><b>doc/inference_deployment_qa.md</b></div>
+    <div class="cl-link"><span>怎么跑、怎么测</span><b>examples/README.md</b></div>
+  </div>
+  <div class="cl-strip">
+    <div style="--c:#b9a5f5">VE<span>图像编码</span></div>
+    <div style="--c:#f2c94c">Prefill<span>读完整段输入</span></div>
+    <div style="--c:#ff9a66">Decode<span>一步步吐出 token</span></div>
+  </div>
+  <aside class="notes">
+    <p>今天就到这里。我们跟着一个请求，走过了 VE、prefill、decode 三段路，中间停下来看了调度、缓存、并行、投机解码和采样。</p>
+    <p>如果只带走一件事，我希望是那五句话。仓库地址和两份最值得读的文档都在屏幕上。谢谢大家，下面是提问时间。</p>
+  </aside>
+</section>

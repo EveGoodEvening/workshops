@@ -1,0 +1,336 @@
+<style>
+/* ---------- op-cover ---------- */
+#op-cover .op-pipe { position: relative; height: 210px; }
+#op-cover .op-lane { position: absolute; left: 0; right: 0; top: 78px; height: 96px; border-radius: 14px; background: #1c2a47; overflow: hidden; }
+#op-cover .op-toks { position: absolute; left: -64px; top: 30px; display: flex; }
+#op-cover .op-toks i { flex: 0 0 36px; height: 36px; margin-right: 28px; border-radius: 8px; background: #c5d0e2; }
+#op-cover.active .op-toks { animation: op-march 2.4s linear infinite; }
+@keyframes op-march { from { transform: translateX(0); } to { transform: translateX(64px); } }
+#op-cover .op-stage { position: absolute; top: 0; height: 210px; }
+#op-cover .op-stage b { display: block; height: 62px; font-size: 38px; font-weight: 600; color: var(--c); }
+#op-cover .op-stage span { font-size: 24px; font-weight: 400; color: #93a3bd; margin-left: 14px; }
+#op-cover .op-stage u { display: block; height: 124px; border: 3px solid var(--c); border-radius: 16px; background: var(--t); }
+#op-cover .op-ve { --c: #b9a5f5; --t: rgba(103, 65, 217, .55); left: 8%; width: 17%; }
+#op-cover .op-pf { --c: #f2c94c; --t: rgba(185, 137, 0, .55); left: 31%; width: 29%; }
+#op-cover .op-dc { --c: #ff9a66; --t: rgba(217, 72, 15, .55); left: 66%; width: 27%; }
+#op-cover .op-foot { display: flex; justify-content: space-between; align-items: baseline; font-size: 30px; }
+#op-cover .op-foot .mono { font-size: 30px; color: #fff; }
+@media (prefers-reduced-motion: reduce) { #op-cover.active .op-toks { animation: none; } }
+
+/* ---------- op-why ---------- */
+#op-why .op-n { padding: 6px 0 6px 34px; border-left: 8px solid var(--ink); }
+#op-why .op-n + .op-n { margin-top: 56px; }
+#op-why .num { font-size: 150px; }
+#op-why .num small { font-family: var(--sans); font-size: 0.3em; color: var(--ink-2); margin-left: 18px; }
+#op-why .num-label { font-size: 28px; margin-top: 16px; }
+
+/* ---------- op-goals ---------- */
+#op-goals .op-col { display: flex; flex-direction: column; }
+#op-goals .op-goal { display: flex; flex-direction: column; justify-content: center; background: var(--surface); border: 2.5px solid var(--ink); border-radius: 14px; padding: 18px 24px; height: 176px; }
+#op-goals .op-goal .op-k { font-family: var(--mono); font-size: 24px; color: var(--muted); }
+#op-goals .op-goal b { display: block; font-size: 36px; line-height: 1.25; margin-top: 4px; }
+#op-goals .op-so { text-align: center; font-size: 24px; color: var(--muted); height: 56px; line-height: 56px; }
+#op-goals .op-so::before { content: "↓ "; font-size: 30px; color: var(--ink-2); }
+#op-goals .op-res { flex: 1 0 404px; display: flex; flex-direction: column; padding: 18px 24px 20px; }
+#op-goals .op-res h3 { font-size: 30px; margin-bottom: 4px; }
+#op-goals .op-res.op-plain h3 { color: var(--ink); filter: none; }
+#op-goals .op-res.op-plain { border-color: var(--ink); }
+#op-goals .op-res .op-to { font-size: 22px; color: var(--muted); margin-top: auto; padding-top: 8px; }
+#op-goals .op-pic { flex: 1; display: flex; align-items: center; justify-content: center; }
+#op-goals .op-grids { display: flex; align-items: flex-end; gap: 44px; }
+#op-goals .op-grid { display: grid; gap: 4px; }
+#op-goals .op-grid i { width: 16px; height: 16px; border-radius: 4px; background: var(--k); }
+#op-goals .op-gcap { font-size: 22px; line-height: 1.3; margin-top: 10px; text-align: center; }
+#op-goals .op-gcap b { color: var(--k); display: block; font-family: var(--mono); font-size: 24px; }
+#op-goals .op-bars { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+#op-goals .op-bars div { background: var(--surface); border: 2.5px solid var(--kv); border-radius: 10px; padding: 9px 16px; font-size: 24px; line-height: 1.3; }
+#op-goals .op-bars div b { color: var(--kv); }
+
+/* ---------- op-scope ---------- */
+#op-scope .op-top { display: grid; grid-template-columns: 1040px 1fr; gap: 40px; align-items: stretch; }
+#op-scope .op-in { padding: 22px 28px 24px; }
+#op-scope .op-in h3, #op-scope .op-out h3 { font-size: 34px; margin-bottom: 4px; }
+#op-scope .op-in h3 { display: flex; justify-content: space-between; align-items: baseline; }
+#op-scope .op-in h3 span { font-size: 21px; font-weight: 400; color: var(--muted); filter: none; }
+#op-scope .op-sub { font-size: 24px; color: var(--ink-2); margin-bottom: 16px; }
+#op-scope .op-feats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+#op-scope .op-feats div { background: var(--surface); border: 2px solid var(--cpu); border-radius: 10px; padding: 9px 12px 9px 16px; font-size: 24px; line-height: 1.25; display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 78px; }
+#op-scope .op-feats em { font-style: normal; font-family: var(--mono); font-size: 20px; color: var(--muted); white-space: nowrap; }
+#op-scope .op-out { display: flex; flex-direction: column; }
+#op-scope .op-miss { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+#op-scope .op-miss div { flex: 1; border: 2.5px dashed var(--muted); border-radius: 12px; padding: 10px 20px; font-size: 27px; line-height: 1.3; display: flex; flex-direction: column; justify-content: center; }
+#op-scope .op-miss span { font-size: 21px; color: var(--muted); }
+#op-scope .op-sib { margin-top: 30px; display: flex; align-items: center; gap: 44px; background: var(--surface); border-radius: 14px; padding: 16px 28px 18px; }
+#op-scope .op-sib > b { font-size: 28px; white-space: nowrap; margin-right: auto; }
+#op-scope .op-sib .op-grp { display: flex; flex-direction: column; gap: 8px; }
+#op-scope .op-sib .op-lab { font-size: 21px; color: var(--muted); }
+#op-scope .op-sib .op-chips { display: flex; gap: 10px; }
+#op-scope .op-sib .chip { font-size: 23px; padding: 6px 14px; }
+
+/* ---------- op-map ---------- */
+#op-map svg text { text-anchor: middle; }
+#op-map svg .op-nm { font-size: 32px; font-weight: 600; }
+#op-map svg .op-ph { font-size: 23px; fill: var(--ink-2); }
+#op-map svg .op-no { font-family: var(--mono); font-size: 25px; font-weight: 600; fill: var(--k, var(--ink)); }
+#op-map svg .op-hd { font-size: 30px; font-weight: 600; }
+#op-map svg .op-stop { fill: var(--k-bg, var(--surface)); stroke: var(--k, var(--ink-2)); stroke-width: 4; }
+#op-map svg .op-track { stroke: var(--ink); stroke-width: 6; fill: none; stroke-linecap: round; }
+#op-map svg .op-br { stroke: var(--muted); stroke-width: 2.5; fill: none; }
+#op-map svg .op-tick { stroke: var(--line); stroke-width: 2.5; }
+</style>
+
+<section class="slide cover" id="op-cover" data-sec="开场">
+  <div>
+    <h1>DeepInfer 源码导读</h1>
+    <p class="lede" style="margin-top:30px">跟着一个请求，走一遍 DeepSeek 的推理框架</p>
+  </div>
+  <div class="op-pipe">
+    <div class="op-lane"><div class="op-toks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="op-stage op-ve"><b>VE<span>图像编码</span></b><u></u></div>
+    <div class="op-stage op-pf"><b>Prefill<span>读完整段输入</span></b><u></u></div>
+    <div class="op-stage op-dc"><b>Decode<span>一步步吐出 token</span></b><u></u></div>
+  </div>
+  <div class="op-foot">
+    <span class="mono">github.com/deepseek-ai/DeepInfer</span>
+    <span class="muted">按 → 或空格翻页 · N 看讲稿</span>
+  </div>
+  <aside class="notes">
+    <p>大家好。今天这一场我们不讲论文，也不讲产品，就做一件事：把 DeepSeek 开源的推理框架 DeepInfer 的源码，从头到尾走一遍。</p>
+    <p>走法很简单，就是屏幕上这条线：一个请求进来，带图的话先过 VE 编码，然后 prefill 把整段输入读完，最后 decode 一步一步把 token 吐出来。紫、黄、橙这三种颜色，后面每一页都是同一个意思，看到颜色就知道我们在讲哪一段。</p>
+    <p>我假设大家知道什么是 KV cache、什么是 GPU，但没打开过这个仓库。讲完之后，希望你回去能自己读得下去。</p>
+  </aside>
+</section>
+
+<section class="slide" id="op-why">
+  <h2>这是一个真实跑在线上的引擎，不是 demo</h2>
+  <p class="lede">它支撑着 DeepSeek-V4.1-Flash 的线上服务，下面两个数字写在仓库的部署问答文档里</p>
+  <div class="body">
+    <div class="cols c64 mid">
+      <div>
+        <div class="op-n frag">
+          <div class="num">155<small>万亿 token / 天</small></div>
+          <div class="num-label">单个集群每天服务的量（155 trillion），约合每秒 18 亿个</div>
+        </div>
+        <div class="op-n frag">
+          <div class="num">US$38<small>/ GPU · 小时</small></div>
+          <div class="num-label">整体收入，而且是按 off-peak 价格算的</div>
+        </div>
+      </div>
+      <svg class="frag" viewBox="0 0 640 520" width="640" height="520">
+        <defs>
+          <marker id="op-why-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#33415a"/></marker>
+        </defs>
+        <rect class="shape" x="10" y="10" width="180" height="76" rx="12" stroke-dasharray="8 7"/>
+        <text x="100" y="57" text-anchor="middle" class="b">SGLang</text>
+        <rect class="shape" x="230" y="10" width="180" height="76" rx="12"/>
+        <text x="320" y="57" text-anchor="middle" class="b">vLLM</text>
+        <rect class="shape" x="440" y="10" width="190" height="76" rx="12" stroke-dasharray="8 7"/>
+        <text x="535" y="57" text-anchor="middle" class="b">TensorRT-LLM</text>
+        <path class="wire thin dash" d="M100,86 C100,170 250,160 286,222" marker-end="url(#op-why-a)"/>
+        <path class="wire" d="M320,86 V220" marker-end="url(#op-why-a)"/>
+        <path class="wire thin dash" d="M535,86 C535,170 390,160 354,222" marker-end="url(#op-why-a)"/>
+        <text x="334" y="128" class="s" style="fill:var(--ink)">最初主要基于</text>
+        <text x="30" y="200" class="s">另有启发</text>
+        <text x="508" y="200" class="s">另有启发</text>
+        <rect class="shape k-cpu" x="150" y="226" width="340" height="104" rx="14"/>
+        <text x="320" y="290" text-anchor="middle" class="b" style="font-size:38px">DeepInfer</text>
+        <path class="wire" d="M320,330 V408" marker-end="url(#op-why-a)"/>
+        <text x="336" y="378" class="s">支撑</text>
+        <rect class="shape" x="80" y="412" width="480" height="96" rx="14"/>
+        <text x="320" y="453" text-anchor="middle" class="b">DeepSeek-V4.1-Flash 线上服务</text>
+        <text x="320" y="487" text-anchor="middle" class="s">支持 NVIDIA SM100 · Huawei Ascend 950</text>
+      </svg>
+    </div>
+  </div>
+  <div class="cite">doc/inference_deployment_qa.md:17 · README.md:3 · README.md:35-36 · README.md:95</div>
+  <aside class="notes">
+    <p>先回答一个问题：为什么值得花一个下午读它？因为它不是研究原型，是现在正在线上扛流量的那套代码。</p>
+    <p>〔下一步〕第一个数字：单个集群每天 155 万亿 token。除一下，大约每秒十八亿个。这个量级下，每一步上哪怕一点点多余的开销，乘出来都很可观。</p>
+    <p>〔下一步〕第二个数字：每张 GPU 每小时 38 美元的收入，而且是按低谷价算的。这说明它优化的目标很实在，就是让每张卡单位时间吐出更多能卖的 token。后面看到的每一个设计，都可以拿这把尺子去量。</p>
+    <p>〔下一步〕出身也交代一下：README 里写得很坦白，最初主要基于 vLLM，又从 SGLang 和 TensorRT-LLM 得到启发。所以用过 vLLM 的同学会看到很多眼熟的名字，但里面的东西已经换了很多。换成什么样，取决于它一开始定的三个目标。</p>
+  </aside>
+</section>
+
+<section class="slide" id="op-goals">
+  <h2>三个设计目标决定了后面所有的取舍</h2>
+  <p class="lede">目标是从部署条件出发定下来的；每一个都逼出了一类设计</p>
+  <div class="body">
+    <div class="cols c3 stretch" style="gap:36px">
+      <div class="op-col">
+        <div class="op-goal"><span class="op-k">目标 1</span><b>支持多家厂商的加速器</b></div>
+        <div class="op-so frag" data-f="1">所以</div>
+        <div class="box k-gpu op-res frag" data-f="1">
+          <h3>同一个算子，两套后端</h3>
+          <div class="op-pic">
+            <svg viewBox="0 0 470 222" width="470" height="222">
+              <defs><marker id="op-g-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#33415a"/></marker></defs>
+              <rect class="shape" x="75" y="4" width="320" height="56" rx="10"/>
+              <text x="235" y="41" text-anchor="middle" class="m b">tilelang_ops/ops.py</text>
+              <path class="wire thin" d="M185,60 L120,104" marker-end="url(#op-g-a)"/>
+              <path class="wire thin" d="M285,60 L350,104" marker-end="url(#op-g-a)"/>
+              <rect class="shape k-gpu" x="10" y="108" width="210" height="110" rx="10"/>
+              <text x="115" y="152" text-anchor="middle" class="m b">cuda/</text>
+              <text x="115" y="190" text-anchor="middle" class="s" style="fill:var(--ink)">NVIDIA SM100</text>
+              <rect class="shape k-gpu" x="250" y="108" width="210" height="110" rx="10"/>
+              <text x="355" y="152" text-anchor="middle" class="m b">asc/</text>
+              <text x="355" y="190" text-anchor="middle" class="s" style="fill:var(--ink)">Ascend 950</text>
+            </svg>
+          </div>
+          <div class="op-to">kernel 用 TileLang 写 → 第 10 节</div>
+        </div>
+      </div>
+      <div class="op-col">
+        <div class="op-goal"><span class="op-k">目标 2</span><b>prefill 用 8 卡机器，decode 用 64–128 卡 supernode</b></div>
+        <div class="op-so frag" data-f="2">所以</div>
+        <div class="box op-res op-plain frag" data-f="2">
+          <h3>prefill 小 EP，decode Wide-EP</h3>
+          <div class="op-pic">
+            <div class="op-grids">
+              <div class="k-prefill">
+                <div class="op-grid" style="grid-template-columns:repeat(4,16px)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="op-gcap"><b>EP2–8</b>取最小</div>
+              </div>
+              <div class="k-decode">
+                <div class="op-grid" style="grid-template-columns:repeat(8,16px)"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="op-gcap"><b>EP64–128</b>取最大</div>
+              </div>
+            </div>
+          </div>
+          <div class="op-to">一个方块 = 一张 GPU → 第 06 节</div>
+        </div>
+      </div>
+      <div class="op-col">
+        <div class="op-goal"><span class="op-k">目标 3</span><b>KV cache 保留 72 小时以上</b></div>
+        <div class="op-so frag" data-f="3">所以</div>
+        <div class="box k-kv op-res frag" data-f="3">
+          <h3>存得小，丢得起，放得远</h3>
+          <div class="op-pic">
+            <div class="op-bars">
+              <div><b>压缩</b>：KV 用 FP4 / FP8 低精度格式存</div>
+              <div><b>bounded replay</b>：SWA 窗口丢了，只重算最后 128 个 token</div>
+              <div><b>外部存储</b>：block KV 放在专用 3FS 集群</div>
+            </div>
+          </div>
+          <div class="op-to">→ 第 07 节</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cite">doc/inference_deployment_qa.md:7-13 · :47-49 · :175 · :223 · :237 · :271 · tilelang_ops/ops.py:15</div>
+  <aside class="notes">
+    <p>部署问答文档开头就写了，这套系统从第一天起围绕三个目标来建。上面一排是目标，我一个一个往下推，看它逼出了什么。</p>
+    <p>〔下一步〕第一，要同时跑在英伟达和昇腾上。所以 kernel 不能只写 CUDA：仓库里的算子用 TileLang 写，<code>ops.py</code> 按平台分发到 <code>cuda</code> 或 <code>asc</code> 两个目录。</p>
+    <p>〔下一步〕第二，硬件是现成的：prefill 用普通八卡机，decode 用 64 到 128 卡的 supernode。于是同一个模型两个阶段选了相反的并行度，prefill 取能放下的最小 EP，decode 取能拿到的最大 EP。为什么反着来，并行那一节细讲。</p>
+    <p>〔下一步〕第三，KV cache 要留三天以上。留这么久，就得存得小、丢了一部分也能便宜地补回来、而且不能绑在某台计算机器上。压缩、bounded replay、外部 3FS 存储，都是从这一条长出来的。</p>
+    <p>记住这三条，后面每遇到一个"为什么这么做"，多半能追到其中一条。不过先说清楚，这次开源到底给了我们什么。</p>
+  </aside>
+</section>
+
+<section class="slide" id="op-scope">
+  <h2>开源的是引擎，不是整套服务</h2>
+  <div class="body">
+    <div class="op-top">
+      <div class="box k-cpu op-in">
+        <h3>仓库里有：离线推理引擎<span>右侧数字 = 今天第几节讲</span></h3>
+        <div class="op-sub">入口是 <code>python examples/offline_inference.py</code>，README 列了 8 项特性</div>
+        <div class="op-feats">
+          <div>优化过的 kernel、模型与 sampler<em>05 · 09 · 10</em></div>
+          <div>Attention DP / balanced CP，MoE EP + EPLB<em>06</em></div>
+          <div>DSpark 与按置信度调度的验证<em>08</em></div>
+          <div>SWA bounded replay<em>07</em></div>
+          <div>异步调度（zero-overhead batch scheduler）<em>04</em></div>
+          <div>Batch-invariant 推理<em>09</em></div>
+          <div>确定性采样<em>09</em></div>
+          <div>结构化输出<em>09</em></div>
+        </div>
+      </div>
+      <div class="op-out frag">
+        <h3>仓库里没有</h3>
+        <div class="op-sub">设计写在 <code>doc/inference_deployment_qa.md</code></div>
+        <div class="op-miss">
+          <div>KV cache 系统</div>
+          <div>VE / Prefill / Decode 解耦部署<span>引擎侧需要的功能大部分已实现</span></div>
+          <div>prefill 与 decode 的 DP 副本间负载均衡</div>
+        </div>
+      </div>
+    </div>
+    <div class="op-sib frag">
+      <b>同门的开源件</b>
+      <div class="op-grp"><span class="op-lab">vendor/ 里的子模块（DeepEP、DeepGEMM 另有 -Ascend 版）</span><div class="op-chips"><span class="chip mono k-gpu">FlashMLA</span><span class="chip mono k-gpu">DeepGEMM</span><span class="chip mono k-gpu">DeepEP</span><span class="chip mono k-gpu">DeepSelect</span></div></div>
+      <div class="op-grp"><span class="op-lab">pip 依赖</span><div class="op-chips"><span class="chip mono k-gpu">TileLang</span><span class="chip mono k-gpu">TileKernels</span></div></div>
+      <div class="op-grp"><span class="op-lab">独立仓库：API 协议与 token 互转</span><div class="op-chips"><span class="chip mono k-entry">deepseek-recipe</span></div></div>
+    </div>
+  </div>
+  <div class="cite">README.md:9-18 · README.md:38-42 · README.md:72 · .gitmodules · requirements.txt:16-17 · doc/inference_deployment_qa.md:19-21</div>
+  <aside class="notes">
+    <p>读源码之前要先对齐预期：这个仓库给的是引擎，不是一键起服务。</p>
+    <p>左边绿色这一块是仓库里真有的东西：一个离线推理引擎，入口就是 examples 下面那个脚本。README 列了八项特性，每一项右边的数字是今天第几节会讲到它，基本上这八项就是我们今天的目录。</p>
+    <p>〔下一步〕右边是没有的三样：KV cache 系统、三段解耦的部署、还有 DP 副本之间的负载均衡。官方的说法是 KV cache 管理和负载均衡这两块和内部基础设施耦合太紧。但好消息有两个：引擎这一侧为解耦准备的功能大部分已经在代码里了；另外那份问答文档把没开源部分的设计讲得很细，我们在全景和收尾两节会引用它。</p>
+    <p>〔下一步〕最后一行是它的兄弟们。四个 kernel 库以子模块的形式放在 <code>vendor</code> 目录，其中 DeepEP 和 DeepGEMM 还各有一个昇腾版子模块；TileLang 和 TileKernels 是 pip 依赖，而负责 API 协议和 token 互转的 deepseek-recipe 是一个单独的仓库。所以真正的计算，很多发生在这些库里，引擎负责把它们调度好。</p>
+  </aside>
+</section>
+
+<section class="slide" id="op-map">
+  <h2>今天的路线：先跟着请求走，再拆开让它变快的想法</h2>
+  <p class="lede">一共 11 站，底部的进度条会一直告诉你走到了哪</p>
+  <div class="body">
+    <svg viewBox="0 44 1696 516" width="1696" height="516">
+      <path class="op-track" d="M24,350 H1672"/>
+      <!-- group 1: 01-03 -->
+      <g class="frag" data-f="1">
+        <path class="op-br" d="M24,148 V128 H452 V148"/>
+        <text x="238" y="100" class="op-hd">先跟着一个请求走一遍</text>
+        <circle class="op-stop" cx="77" cy="350" r="34"/><text x="77" y="359" class="op-no">01</text>
+        <text x="77" y="286" class="op-nm">全景</text>
+        <text x="77" y="208" class="op-ph">线上三段解耦</text><text x="77" y="238" class="op-ph">引擎进程四层</text>
+        <circle class="op-stop k-entry" cx="231" cy="350" r="34"/><text x="231" y="359" class="op-no k-entry">02</text>
+        <text x="231" y="440" class="op-nm">请求之旅</text>
+        <text x="231" y="480" class="op-ph">从 generate 到 GPU</text><text x="231" y="510" class="op-ph">一步固定四段</text>
+        <circle class="op-stop k-cpu" cx="385" cy="350" r="34"/><text x="385" y="359" class="op-no k-cpu">03</text>
+        <text x="385" y="286" class="op-nm">调度器</text>
+        <text x="385" y="208" class="op-ph">C++ 里的队列、</text><text x="385" y="238" class="op-ph">预算与 block</text>
+      </g>
+      <!-- group 2: 04-10 -->
+      <g class="frag" data-f="2">
+        <path class="op-br" d="M472,148 V128 H1530 V148"/>
+        <text x="1001" y="100" class="op-hd">再拆开让它变快的几个想法</text>
+        <circle class="op-stop k-cpu" cx="539" cy="350" r="34"/><text x="539" y="359" class="op-no k-cpu">04</text>
+        <text x="539" y="440" class="op-nm">异步调度</text>
+        <text x="539" y="480" class="op-ph">把 CPU 藏到</text><text x="539" y="510" class="op-ph">GPU 的影子里</text>
+        <circle class="op-stop k-gpu" cx="693" cy="350" r="34"/><text x="693" y="359" class="op-no k-gpu">05</text>
+        <text x="693" y="286" class="op-nm">模型</text>
+        <text x="693" y="208" class="op-ph">引擎为它</text><text x="693" y="238" class="op-ph">量身定做</text>
+        <circle class="op-stop k-gpu" cx="847" cy="350" r="34"/><text x="847" y="359" class="op-no k-gpu">06</text>
+        <text x="847" y="440" class="op-nm">并行</text>
+        <text x="847" y="480" class="op-ph">attention 各算各的</text><text x="847" y="510" class="op-ph">expert 一起算</text>
+        <circle class="op-stop k-kv" cx="1001" cy="350" r="34"/><text x="1001" y="359" class="op-no k-kv">07</text>
+        <text x="1001" y="286" class="op-nm">KV cache</text>
+        <text x="1001" y="208" class="op-ph">两套缓存与</text><text x="1001" y="238" class="op-ph">bounded replay</text>
+        <circle class="op-stop k-decode" cx="1155" cy="350" r="34"/><text x="1155" y="359" class="op-no k-decode">08</text>
+        <text x="1155" y="440" class="op-nm">DSpark</text>
+        <text x="1155" y="480" class="op-ph">一次 forward</text><text x="1155" y="510" class="op-ph">出好几个 token</text>
+        <circle class="op-stop k-decode" cx="1309" cy="350" r="34"/><text x="1309" y="359" class="op-no k-decode">09</text>
+        <text x="1309" y="286" class="op-nm">采样</text>
+        <text x="1309" y="208" class="op-ph">确定性与</text><text x="1309" y="238" class="op-ph">结构化输出</text>
+        <circle class="op-stop k-ve" cx="1463" cy="350" r="34"/><text x="1463" y="359" class="op-no k-ve">10</text>
+        <text x="1463" y="440" class="op-nm">多模态与 kernel</text>
+        <text x="1463" y="480" class="op-ph">图像编码</text><text x="1463" y="510" class="op-ph">一个算子两套后端</text>
+      </g>
+      <!-- group 3: 11 -->
+      <g class="frag" data-f="3">
+        <path class="op-br" d="M1550,148 V128 H1672 V148"/>
+        <text x="1611" y="100" class="op-hd">最后</text>
+        <circle class="op-stop" cx="1617" cy="350" r="34"/><text x="1617" y="359" class="op-no">11</text>
+        <text x="1617" y="286" class="op-nm">验证</text>
+        <text x="1617" y="208" class="op-ph">怎么知道它</text><text x="1617" y="238" class="op-ph">又快又对</text>
+      </g>
+    </svg>
+  </div>
+  <aside class="notes">
+    <p>最后给大家一张路线图，一共十一站，分三段。</p>
+    <p>〔下一步〕前三站是跟着请求走：先看全景，线上长什么样、一个引擎进程分几层；然后跟着一次 <code>generate</code> 调用一路走到 GPU；再钻进 C++ 的调度器，看它怎么决定每一步算谁。走完这三站，你脑子里就有一副完整的骨架。</p>
+    <p>〔下一步〕中间七站是往骨架上挂肉，每一站是一个让它变快或者变稳的想法：异步调度、为这个模型定制的结构、DP 加 EP 的并行、KV cache 和 bounded replay、DSpark 投机解码、确定性的采样，以及多模态和可移植的 kernel。这几站相对独立，哪一站没跟上不要紧，下一站可以重新上车。</p>
+    <p>〔下一步〕最后一站回答一个朴素的问题：凭什么相信它又快又对，也就是 benchmark 和测试是怎么做的。</p>
+    <p>屏幕最下面那条进度条就是这张图的缩小版。好，我们从第一站全景开始。</p>
+  </aside>
+</section>

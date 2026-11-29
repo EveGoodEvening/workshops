@@ -1,0 +1,440 @@
+<style>
+/* ---------- rq-api ---------- */
+#rq-api .rq-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+#rq-api .rq-hd { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+#rq-api .rq-n { flex: 0 0 44px; height: 44px; border-radius: 50%; background: var(--entry); color: #fff; font-family: var(--mono); font-size: 25px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+#rq-api .rq-hd b { font-family: var(--mono); font-size: 30px; }
+#rq-api .rq-hd span.rq-w { font-size: 23px; color: var(--ink-2); }
+#rq-api pre.code { font-size: 21px; line-height: 1.55; padding: 20px 22px; }
+#rq-api .code-cap { font-size: 20px; }
+#rq-api .rq-fh { font-size: 25px; color: var(--ink-2); margin: 30px 0 12px; }
+#rq-api .rq-fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px 26px; }
+#rq-api .rq-f { background: var(--surface); border-left: 8px solid var(--entry); border-radius: 4px 12px 12px 4px; padding: 9px 18px 10px; }
+#rq-api .rq-f .rq-k { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--mono); font-size: 24px; font-weight: 600; }
+#rq-api .rq-f .rq-k i { font-style: normal; font-weight: 500; color: var(--entry); }
+#rq-api .rq-f .rq-d { font-size: 22px; line-height: 1.3; color: var(--ink-2); margin-top: 2px; white-space: nowrap; }
+
+/* ---------- rq-chain ---------- */
+#rq-chain svg text { text-anchor: middle; }
+#rq-chain svg text.l { text-anchor: start; }
+#rq-chain .rq-life { stroke: var(--line); stroke-width: 3; stroke-dasharray: 3 9; stroke-linecap: round; }
+#rq-chain .rq-msg { font-family: var(--mono); font-size: 23px; font-weight: 600; paint-order: stroke; stroke: var(--paper); stroke-width: 10px; stroke-linejoin: round; }
+#rq-chain .rq-sub { font-size: 21px; fill: var(--ink-2); paint-order: stroke; stroke: var(--paper); stroke-width: 10px; stroke-linejoin: round; }
+#rq-chain .rq-hp { font-family: var(--mono); font-size: 20px; fill: var(--ink-2); }
+#rq-chain .rq-loop { fill: none; stroke: var(--ink-2); stroke-width: 2.5; stroke-dasharray: 12 8; }
+#rq-chain .rq-ret { stroke-dasharray: 10 8; }
+#rq-chain .rq-dot { fill: var(--ink-2); }
+
+/* ---------- rq-step ---------- */
+#rq-step svg text.c { text-anchor: middle; }
+#rq-step .rq-track { fill: var(--line-2); }
+#rq-step .rq-bt { font-family: var(--mono); font-size: 21px; font-weight: 500; text-anchor: middle; }
+#rq-step .rq-prev { opacity: .5; }
+#rq-step .rq-gpu { fill: var(--gpu); stroke: var(--gpu); }
+#rq-step .rq-gt { fill: #fff; }
+#rq-step .rq-badge circle { fill: var(--cpu); }
+#rq-step .rq-badge text { fill: #fff; font-family: var(--mono); font-size: 21px; font-weight: 600; text-anchor: middle; }
+#rq-step .rq-sync { stroke: var(--entry); stroke-width: 3; stroke-dasharray: 7 7; fill: none; }
+#rq-step .rq-synct { fill: var(--entry); font-size: 21px; font-weight: 600; }
+#rq-step .rq-brk { fill: none; stroke: var(--ink-2); stroke-width: 2.5; }
+#rq-step .rq-caps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; margin-top: 22px; }
+#rq-step .rq-cap { background: var(--surface); border-top: 6px solid var(--cpu); border-radius: 0 0 12px 12px; padding: 10px 18px 12px; font-size: 22px; line-height: 1.38; color: var(--ink-2); }
+#rq-step .rq-cap b { display: block; font-size: 25px; color: var(--ink); margin-bottom: 2px; }
+#rq-step .rq-fork { display: grid; grid-template-columns: 250px 1fr 1fr; gap: 0; margin-top: 20px; background: var(--surface); border-radius: 14px; overflow: hidden; font-size: 23px; line-height: 1.38; }
+#rq-step .rq-fork > div { padding: 12px 22px; }
+#rq-step .rq-fork .rq-q { background: var(--ink); color: #fff; font-weight: 600; display: flex; align-items: center; font-size: 24px; }
+#rq-step .rq-fork .rq-o + .rq-o { border-left: 2.5px solid var(--line); }
+#rq-step .rq-fork b { color: var(--ink); }
+
+/* ---------- rq-two-paths ---------- */
+#rq-two-paths pre.code { font-size: 22px; padding: 14px 26px; text-align: center; }
+#rq-two-paths .rq-split { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; margin-top: 0; }
+#rq-two-paths .rq-arm { height: 30px; }
+#rq-two-paths .rq-col { --k: var(--muted); --k-bg: var(--surface); background: var(--surface); border: 3px solid var(--k); border-radius: 16px; padding: 14px 24px 20px; height: 404px; display: flex; flex-direction: column; }
+#rq-two-paths .rq-col.k-prefill { --k: var(--prefill); --k-bg: var(--prefill-bg); }
+#rq-two-paths .rq-col.k-decode { --k: var(--decode); --k-bg: var(--decode-bg); }
+#rq-two-paths .rq-ch { display: flex; align-items: baseline; gap: 14px; }
+#rq-two-paths .rq-ch b { font-size: 31px; color: var(--k); filter: brightness(.85); }
+#rq-two-paths .rq-ch span { font-size: 23px; color: var(--ink-2); }
+#rq-two-paths .rq-vis { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 9px; }
+#rq-two-paths .rq-seq { display: flex; align-items: center; gap: 14px; font-size: 21px; color: var(--ink-2); }
+#rq-two-paths .rq-seq i { display: block; height: 30px; width: var(--w); background: var(--prefill-bg); border: 2.5px solid var(--prefill); border-radius: 6px; }
+#rq-two-paths .rq-bk { display: flex; align-items: center; gap: 10px; font-size: 22px; color: var(--ink-2); }
+#rq-two-paths .rq-bk .chip { font-size: 22px; padding: 3px 13px; font-family: var(--mono); }
+#rq-two-paths .rq-bk .chip.rq-pick { background: var(--decode); color: #fff; border-color: var(--decode); }
+#rq-two-paths .rq-cells { display: flex; gap: 5px; }
+#rq-two-paths .rq-cells i { flex: 1; height: 40px; border-radius: 6px; background: var(--decode-bg); border: 2.5px solid var(--decode); }
+#rq-two-paths .rq-cells i.rq-pad { background: repeating-linear-gradient(135deg, #fff 0 6px, #dfe4ec 6px 12px); border: 2.5px dashed var(--muted); }
+#rq-two-paths .rq-cl { display: flex; justify-content: space-between; font-size: 21px; color: var(--ink-2); }
+#rq-two-paths .rq-cl .rq-ex { color: var(--muted); font-size: 20px; }
+#rq-two-paths .flow .node { font-size: 21px; line-height: 1.32; padding: 10px 16px; }
+#rq-two-paths .flow .node b { font-family: var(--mono); font-size: 23px; }
+#rq-two-paths .flow .arr[data-label] { flex-basis: 150px; }
+#rq-two-paths .flow .arr[data-label]::before { font-size: 20px; color: var(--ink-2); }
+#rq-two-paths .rq-zos { margin-top: 18px; font-size: 25px; padding: 12px 24px; }
+
+/* ---------- rq-output ---------- */
+#rq-output svg text.c { text-anchor: middle; }
+#rq-output .rq-slot { fill: var(--surface); stroke: var(--cpu); stroke-width: 2; }
+#rq-output .rq-live { fill: var(--cpu); transition: fill .3s ease; }
+#rq-output:not([data-step="0"]):not([data-step="1"]):not([data-step="2"]) .rq-live { fill: var(--surface); }
+#rq-output .rq-ptr { fill: var(--cpu-bg); stroke: var(--cpu); stroke-width: 2.5; transition: all .3s ease; }
+#rq-output:not([data-step="0"]):not([data-step="1"]):not([data-step="2"]) .rq-ptr { fill: var(--entry-bg); stroke: var(--entry); stroke-dasharray: 7 6; }
+#rq-output .rq-x { stroke: var(--entry); stroke-width: 3.5; fill: none; }
+#rq-output .rq-xt { fill: var(--entry); font-size: 21px; font-weight: 600; }
+#rq-output .rq-tok { fill: var(--surface); stroke: var(--muted); stroke-width: 2; }
+#rq-output .rq-new { fill: var(--cpu-bg); stroke: var(--cpu); stroke-width: 3; }
+#rq-output .rq-mono { font-family: var(--mono); font-size: 22px; }
+#rq-output .rq-lab { font-size: 21px; fill: var(--ink-2); }
+#rq-output .rq-fld { font-family: var(--mono); font-size: 20px; fill: var(--ink-2); }
+#rq-output .rq-when { display: flex; align-items: baseline; gap: 16px; margin: 40px 0 14px; font-size: 25px; }
+#rq-output .rq-when b { font-size: 27px; }
+#rq-output .lanes { gap: 10px; }
+#rq-output .track { height: 68px; }
+#rq-output .bar { font-size: 20px; }
+#rq-output .bar.rq-ph { background: repeating-linear-gradient(135deg, #fff 0 8px, #e6ebf1 8px 16px); border-style: dashed; color: var(--ink-2); }
+#rq-output .rq-end { position: absolute; top: -6px; bottom: -6px; left: calc(12 / var(--units) * 100% - 5px); width: 0; border-left: 3.5px dashed var(--entry); }
+</style>
+
+<section class="slide divider" id="rq-open" data-sec="请求之旅">
+  <div class="sec-no">02</div>
+  <h2>一个请求的旅程</h2>
+  <p class="lede">从 <code>llm.generate()</code> 到 GPU，再回到你手里：先把主线走通，后面每一节都是放大其中一段。</p>
+  <aside class="notes">
+    <p>地图看完了，现在真的丢一个请求进去。这一节不讲优化，只回答一个问题：从调用 <code>generate</code> 到拿回 token，代码依次经过哪些地方。后面每一节都是放大其中一段。</p>
+  </aside>
+</section>
+
+<section class="slide" id="rq-api">
+  <h2>用户看到的 API 只有三样东西</h2>
+  <div class="body">
+    <div class="rq-three">
+      <div>
+        <div class="rq-hd"><span class="rq-n">1</span><b>LLM</b><span class="rq-w">建一次：加载模型、起引擎</span></div>
+<pre class="code"><span class="kw">return</span> <span class="fn">LLM</span>(
+    model=model_path,
+    expert_parallel_size=ep_size,
+    context_parallel_size=cp_size,
+    engine_rank=engine_rank,
+    …
+)</pre>
+        <div class="code-cap">examples/_config.py:113</div>
+      </div>
+      <div>
+        <div class="rq-hd"><span class="rq-n">2</span><b>SamplingParams</b><span class="rq-w">每个请求一份</span></div>
+<pre class="code"><span class="fn">SamplingParams</span>(
+    temperature=0.4,
+    max_tokens=128,
+    …
+    top_logprobs=4,
+    seq_seed=i,
+)</pre>
+        <div class="code-cap">examples/_prompts.py:107</div>
+      </div>
+      <div>
+        <div class="rq-hd"><span class="rq-n">3</span><b>generate</b><span class="rq-w">同步，跑完才返回</span></div>
+<pre class="code">outputs = llm.<span class="fn">generate</span>(
+    prompts=…,
+    prompt_token_ids=prompt_token_ids,
+    sampling_params=sampling_params,
+    multi_modal_data=multi_modal_data,
+    use_tqdm=<span class="kw">False</span>,
+)</pre>
+        <div class="code-cap">examples/offline_inference.py:95</div>
+      </div>
+    </div>
+    <div class="frag keep">
+      <div class="rq-fh"><code>SamplingParams</code> 里常用的字段，红字是默认值</div>
+      <div class="rq-fields">
+        <div class="rq-f"><div class="rq-k">temperature<i>1.0</i></div><div class="rq-d">传 0 即 greedy，内部钳到 1e-5</div></div>
+        <div class="rq-f"><div class="rq-k">top_p<i>1.0</i></div><div class="rq-d">取值范围 (0, 1]</div></div>
+        <div class="rq-f"><div class="rq-k">top_k<i>-1</i></div><div class="rq-d">-1 表示考虑全部 token</div></div>
+        <div class="rq-f"><div class="rq-k">max_tokens<i>16</i></div><div class="rq-d">每条输出最多生成多少 token</div></div>
+        <div class="rq-f"><div class="rq-k">ignore_eos<i>False</i></div><div class="rq-d">出了 EOS 也继续生成</div></div>
+        <div class="rq-f"><div class="rq-k">top_logprobs<i>0</i></div><div class="rq-d">每个位置返回前 N 个候选</div></div>
+        <div class="rq-f"><div class="rq-k">seq_seed<i>None</i></div><div class="rq-d">这条序列自己的种子，缺省随机</div></div>
+        <div class="rq-f"><div class="rq-k">so_args<i>None</i></div><div class="rq-d">结构化输出的 schema</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="cite">deepinfer/entrypoints/llm.py:23 · deepinfer/sampling_params.py:47-83</div>
+  <aside class="notes">
+    <p>先从最外面看，用户侧只有三样东西，代码都摘自 examples。<code>LLM</code> 构造一次，负责加载模型、建好引擎；<code>SamplingParams</code> 每个请求一份；<code>generate</code> 是同步的，一直阻塞到所有请求跑完。</p>
+    <p>〔下一步〕字段基本照着 OpenAI 的 completion 接口。留意两点：temperature 传 0 没有单独的 greedy 分支，而是被钳成一个极小的温度；随机种子 <code>seq_seed</code> 跟着请求走，这是第九节确定性采样的起点。接口这么薄，那 <code>generate</code> 里面发生了什么？</p>
+  </aside>
+</section>
+
+<section class="slide" id="rq-chain">
+  <h2>generate 做两件事：把请求入队，然后一步一步转引擎</h2>
+  <div class="body">
+    <svg viewBox="0 0 1696 684" width="1696" height="684">
+      <defs>
+        <marker id="rq-chain-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#33415a"/></marker>
+      </defs>
+      <!-- lifelines -->
+      <path class="rq-life" d="M160,84 V680 M505,84 V680 M850,84 V680 M1195,84 V680 M1540,84 V680"/>
+      <!-- actors -->
+      <rect class="shape k-entry" x="5" y="0" width="310" height="84" rx="12"/>
+      <text class="b" x="160" y="36">你的脚本</text><text class="rq-hp" x="160" y="66">offline_inference.py</text>
+      <rect class="shape k-entry" x="350" y="0" width="310" height="84" rx="12"/>
+      <text class="b m" x="505" y="36">LLM</text><text class="rq-hp" x="505" y="66">entrypoints/llm.py</text>
+      <rect class="shape k-cpu" x="695" y="0" width="310" height="84" rx="12"/>
+      <text class="b m" x="850" y="36">LLMEngine</text><text class="rq-hp" x="850" y="66">engine/llm_engine.py</text>
+      <rect class="shape k-cpu" x="1040" y="0" width="310" height="84" rx="12"/>
+      <text class="b" x="1195" y="36"><tspan class="m">Scheduler</tspan> · C++</text><text class="rq-hp" x="1195" y="66">csrc/…/scheduler.hpp</text>
+      <rect class="shape k-gpu" x="1385" y="0" width="310" height="84" rx="12"/>
+      <text class="b" x="1540" y="36"><tspan class="m">Worker</tspan> → GPU</text><text class="rq-hp" x="1540" y="66">worker/worker.py</text>
+
+      <g class="frag" data-f="1">
+        <path class="wire" d="M160,140 H503" marker-end="url(#rq-chain-a)"/>
+        <text class="rq-msg" x="332" y="128">llm.generate(…)</text>
+      </g>
+      <g class="frag" data-f="2">
+        <path class="wire" d="M505,198 H848" marker-end="url(#rq-chain-a)"/>
+        <text class="rq-msg" x="677" y="186">add_request()</text>
+        <text class="rq-sub" x="677" y="226">每条 prompt 一次</text>
+        <path class="wire" d="M850,256 H1193" marker-end="url(#rq-chain-a)"/>
+        <text class="rq-msg" x="1022" y="244">add_sequence(seq)</text>
+        <text class="rq-sub" x="1022" y="284">请求变成 C++ Sequence</text>
+      </g>
+      <g class="frag" data-f="3">
+        <rect class="rq-loop" x="336" y="304" width="1356" height="312" rx="14"/>
+        <text class="rq-msg l" x="352" y="338">while True</text>
+        <path class="wire" d="M505,372 H848" marker-end="url(#rq-chain-a)"/>
+        <text class="rq-msg" x="677" y="360">step()</text>
+      </g>
+      <g class="frag" data-f="4">
+        <path class="wire" d="M850,426 H1193" marker-end="url(#rq-chain-a)"/>
+        <text class="rq-msg" x="1022" y="414">schedule()</text>
+        <text class="rq-sub" x="1022" y="454">挑出这一步的 batch</text>
+      </g>
+      <g class="frag" data-f="5">
+        <rect class="shape k-gpu" x="1430" y="482" width="220" height="116" rx="10"/>
+        <text x="1540" y="530">forward</text><text x="1540" y="564">+ sample</text>
+        <path class="wire" d="M850,510 H1428" marker-end="url(#rq-chain-a)"/>
+        <text class="rq-msg" x="1139" y="498">run_workers("execute_model_step")</text>
+      </g>
+      <g class="frag" data-f="6">
+        <path class="wire rq-ret" d="M1430,578 H507" marker-end="url(#rq-chain-a)"/>
+        <circle class="rq-dot" cx="850" cy="578" r="7"/>
+        <text class="rq-sub" x="1139" y="568">每个新 token 一个 RequestOutput</text>
+        <text class="rq-sub" x="677" y="568">step() 返回</text>
+      </g>
+      <g class="frag" data-f="7">
+        <path class="wire rq-ret" d="M505,662 H162" marker-end="url(#rq-chain-a)"/>
+        <text class="rq-sub" x="332" y="652">每个请求一串 RequestOutput</text>
+      </g>
+    </svg>
+  </div>
+  <div class="cite">entrypoints/llm.py:90,176 · engine/llm_engine.py:472,623,860,885,965 · worker/worker.py:89</div>
+  <aside class="notes">
+    <p>这一页是整场的主干，我画成时序图，五个角色从左到右。〔下一步〕脚本调 <code>generate</code>。〔下一步〕每条 prompt 调一次 <code>add_request</code>，引擎构造一个 C++ 的 <code>Sequence</code> 交给调度器，从此请求的状态就活在 C++ 里。</p>
+    <p>〔下一步〕入队完进入 while 循环，反复 <code>step</code>。〔下一步〕每一步先问调度器这一步跑谁。〔下一步〕再让 Worker 在 GPU 上做一轮 forward 加 sample；driver Worker 和引擎同进程，这只是一次普通函数调用。〔下一步〕每个新 token 一个 <code>RequestOutput</code> 原路返回。〔下一步〕循环结束后按请求归好还给你；默认还会解码成字符串，示例里把 <code>decode_sequence</code> 关掉了。下一页钻进这一步的内部。</p>
+  </aside>
+</section>
+
+<section class="slide" id="rq-step">
+  <h2>每一步固定四段：CPU 只管发射，GPU 在后面排队执行</h2>
+  <div class="body">
+    <svg viewBox="0 0 1696 346" width="1696" height="346">
+      <defs>
+        <marker id="rq-step-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#087f5b"/></marker>
+        <pattern id="rq-step-h" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="12" height="12" fill="#fde3e3"/><rect width="6" height="12" fill="#f3b5b5"/></pattern>
+      </defs>
+      <!-- bracket -->
+      <path class="rq-brk" d="M424,54 V40 H1614 V54"/>
+      <text class="m c" x="1019" y="26" style="font-size:23px;font-weight:600">Worker.execute_model_step()<tspan style="font-family:var(--sans)"> · 第 N 步</tspan></text>
+      <!-- lanes -->
+      <rect class="rq-track" x="206" y="82" width="1490" height="80" rx="10"/>
+      <rect class="rq-track" x="206" y="258" width="1490" height="80" rx="10"/>
+      <text class="b" x="0" y="118" style="font-size:30px">CPU</text><text class="s" x="0" y="148">引擎进程主线程</text>
+      <text class="b" x="0" y="294" style="font-size:30px">GPU</text><text class="s" x="0" y="324">这张卡</text>
+      <!-- context: what is already there -->
+      <g class="rq-prev">
+        <rect class="shape k-plain" x="214" y="90" width="200" height="64" rx="8"/>
+        <text class="rq-bt" x="314" y="130">schedule(N)</text>
+        <rect class="shape rq-gpu" x="214" y="266" width="270" height="64" rx="8"/>
+        <text class="rq-bt rq-gt" x="349" y="306">forward(N−1)</text>
+        <rect class="shape rq-gpu" x="494" y="266" width="270" height="64" rx="8"/>
+        <text class="rq-bt rq-gt" x="629" y="306">sample(N−1)</text>
+      </g>
+      <!-- 1 launch forward -->
+      <g class="frag" data-f="1">
+        <rect class="shape k-cpu" x="424" y="90" width="250" height="64" rx="8"/>
+        <text class="rq-bt" x="549" y="130">launch forward(N)</text>
+        <g class="rq-badge"><circle cx="436" cy="88" r="17"/><text x="436" y="95">1</text></g>
+        <path class="wire k-cpu" d="M664,158 C694,206 760,214 790,256" marker-end="url(#rq-step-a)"/>
+        <rect class="shape rq-gpu" x="774" y="266" width="606" height="64" rx="8"/>
+        <text class="rq-bt rq-gt" x="1077" y="306">forward(N)</text>
+      </g>
+      <!-- 2 post-process prev -->
+      <g class="frag" data-f="2">
+        <rect class="shape k-cpu" x="684" y="90" width="400" height="64" rx="8"/>
+        <rect x="686" y="92" width="80" height="60" rx="6" fill="url(#rq-step-h)"/>
+        <text class="rq-bt" x="726" y="130" style="fill:var(--entry);font-family:var(--sans);font-weight:600">等</text>
+        <text class="rq-bt" x="925" y="130">post-process(N−1)</text>
+        <g class="rq-badge"><circle cx="696" cy="88" r="17"/><text x="696" y="95">2</text></g>
+        <path class="rq-sync" d="M769,162 V258"/>
+        <text class="rq-synct" x="812" y="218">主要的阻塞点 <tspan class="m" style="font-weight:500">sample_end_evt.synchronize()</tspan></text>
+      </g>
+      <!-- 3 launch sample -->
+      <g class="frag" data-f="3">
+        <rect class="shape k-cpu" x="1094" y="90" width="240" height="64" rx="8"/>
+        <text class="rq-bt" x="1214" y="130">launch sample(N)</text>
+        <g class="rq-badge"><circle cx="1106" cy="88" r="17"/><text x="1106" y="95">3</text></g>
+        <path class="wire k-cpu" d="M1324,158 C1344,206 1386,214 1404,256" marker-end="url(#rq-step-a)"/>
+        <rect class="shape rq-gpu" x="1390" y="266" width="300" height="64" rx="8"/>
+        <text class="rq-bt rq-gt" x="1540" y="306">sample(N)</text>
+      </g>
+      <!-- 4 pre_sampler_sync -->
+      <g class="frag" data-f="4">
+        <rect class="shape k-cpu" x="1344" y="90" width="270" height="64" rx="8"/>
+        <text class="rq-bt" x="1479" y="130">pre_sampler_sync</text>
+        <g class="rq-badge"><circle cx="1356" cy="88" r="17"/><text x="1356" y="95">4</text></g>
+      </g>
+    </svg>
+    <div class="rq-caps">
+      <div class="rq-cap frag" data-f="1"><b>1 · 发射 forward(N)</b>备好输入、launch，立刻返回。这一段禁止任何 CPU–GPU 同步</div>
+      <div class="rq-cap frag" data-f="2"><b>2 · 处理上一步</b>等 sample(N−1) 结束，把结果写回调度器，产出 RequestOutput</div>
+      <div class="rq-cap frag" data-f="3"><b>3 · 发射 sample(N)</b>采样排在 forward 后面，同样只发射、不等待</div>
+      <div class="rq-cap frag" data-f="4"><b>4 · 收尾杂活</b>趁 GPU 在算：释放上一轮资源，回收已结束的序列</div>
+    </div>
+    <div class="rq-fork frag" data-f="5">
+      <div class="rq-q">那第 N 步自己的 post-process 呢？</div>
+      <div class="rq-o"><b>prefill 步，或关掉异步调度</b>：第 4 段之后当场做，CPU 在这里等 sample(N) 跑完</div>
+      <div class="rq-o"><b>异步调度下的 decode 步</b>：存进 <code>prev_step_state</code>，留给下一步的第 2 段</div>
+    </div>
+  </div>
+  <div class="cite">deepinfer/worker/worker.py:96-102, 113-187, 262-263 · 时间轴为示意，不按比例</div>
+  <aside class="notes">
+    <p>不管 prefill 还是 decode，每一步都走同一个函数，顺序固定。灰掉的是进来时已有的东西：调度刚做完，GPU 还在跑上一步。</p>
+    <p>〔下一步〕第一段发射 forward：把活塞进 GPU 的队列就返回，不等它算完。〔下一步〕第二段反直觉，处理的是上一步：先等上一步的 sample 结束，这是每一步都绕不开的那个阻塞点，再把结果写回调度器、组装输出，而此时 GPU 正在算这一步的 forward。〔下一步〕第三段发射 sample。〔下一步〕第四段做杂活，同样躲在 GPU 的计算时间里。</p>
+    <p>〔下一步〕这一步自己的后处理呢？prefill 步当场做；异步调度下的 decode 步留给下一步。这就是第四节的机关。</p>
+  </aside>
+</section>
+
+<section class="slide" id="rq-two-paths">
+  <h2>发射 forward 有两条路：prefill 现算，decode 重放录好的图</h2>
+  <div class="body">
+<pre class="code">run_cuda_graph = <span class="kw">not</span> is_prompt <span class="kw">and</span> self.use_cuda_graph <span class="kw">and</span> <span class="fn">bool</span>(self.cuda_graph_runner.graphs)</pre>
+    <svg class="rq-arm" viewBox="0 0 1696 30" width="1696" height="30"><path class="wire" d="M848,0 V14 M412,30 V14 H1284 V30"/></svg>
+    <div class="rq-split">
+      <div class="rq-col k-prefill">
+        <div class="rq-ch"><b>prefill 步 · eager</b><span>每步形状都不同，没法预先录</span></div>
+        <div class="rq-vis frag" data-f="1">
+          <div class="rq-seq"><i style="--w:560px"></i></div>
+          <div class="rq-seq"><i style="--w:190px"></i></div>
+          <div class="rq-seq"><i style="--w:340px"></i><span>每条 prompt（或它的一个 chunk）长度任意</span></div>
+        </div>
+        <div class="flow frag" data-f="1">
+          <div class="node k-cpu"><b>prepare_prompt_v4</b>C++ 在 CPU 上建好 InputMetadata</div>
+          <div class="arr" data-label="异步 H2D"></div>
+          <div class="node k-gpu"><b>self.model(…)</b>逐个算子 launch，eager 执行</div>
+        </div>
+      </div>
+      <div class="rq-col k-decode">
+        <div class="rq-ch"><b>decode 步 · CUDA graph</b><span>启动时按 token 数分桶录好</span></div>
+        <div class="rq-vis frag" data-f="2">
+          <div class="rq-bk"><span>录好的桶</span><span class="chip">1</span><span class="chip">2</span><span class="chip">4</span><span class="chip">8</span><span class="chip rq-pick">16</span><span class="chip">24</span><span class="mono">← select(total_q=11)</span></div>
+          <div class="rq-cells"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="rq-pad"></i><i class="rq-pad"></i><i class="rq-pad"></i><i class="rq-pad"></i><i class="rq-pad"></i></div>
+          <div class="rq-cl"><span>11 个真实 token，再用 5 个 placeholder 补齐到 16</span></div>
+          <div class="rq-cl"><span class="rq-ex">桶按示例配置推算：最大 = max_num_seqs 4 × (1 + nextn 5) = 24，间隔 8</span></div>
+        </div>
+        <div class="flow frag" data-f="3">
+          <div class="node k-cpu"><b>prepare_decode_v4</b>原地写进这张图预分配的 buffer</div>
+          <div class="arr" data-label="不新建张量"></div>
+          <div class="node k-gpu"><b>graph.replay()</b>一次调用，重放整个 forward</div>
+        </div>
+      </div>
+    </div>
+    <div class="callout k-cpu rq-zos frag" data-f="4">异步调度（本例默认开启）下换成 <code>prepare_decode_v4_zos</code>：输入 buffer 直接建在 GPU 上，上一步采样的 token 不必先回 CPU → 第 04 节</div>
+  </div>
+  <div class="cite">deepinfer/worker/model_runner.py:182-198, 326-329 · cuda_graph_runner.py:41-51, 143-154 · model_metadata_utils.py:143</div>
+  <aside class="notes">
+    <p>刚才的「发射 forward」里有个岔路口，就是顶上这一行。〔下一步〕prefill 的 prompt 长度任意，每步形状都不同，只能 eager：C++ 在 CPU 上建好输入，异步拷到 GPU，逐个算子发射。</p>
+    <p>〔下一步〕decode 形状规整，所以启动时按 token 总数分桶，把整个 forward 录成 CUDA graph。这一步 11 个 token，选 16 这个桶，差的 5 个用 placeholder 补齐。〔下一步〕输入原地写进预分配的 buffer，一次 replay 重放整个 forward。</p>
+    <p>〔下一步〕异步调度打开时（这个引擎类型默认就开），准备函数换成带 zos 后缀的版本，这块 buffer 干脆建在 GPU 上，第四节细讲。最后看输出怎么回来。</p>
+  </aside>
+</section>
+
+<section class="slide" id="rq-output">
+  <h2>输出是一 token 一个对象，而且是从池子里借来的</h2>
+  <div class="body">
+    <svg viewBox="0 0 1696 264" width="1696" height="264">
+      <defs>
+        <marker id="rq-out-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#33415a"/></marker>
+      </defs>
+      <!-- pool -->
+      <text class="rq-mono b" x="0" y="26">RequestOutputPool</text>
+      <text class="rq-lab" x="0" y="234">C++ 对象池，固定 10000 个槽</text>
+      <g>
+        <rect class="rq-slot" x="0" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="34" y="48" width="26" height="26" rx="4"/><rect class="rq-slot rq-live" x="68" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="102" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="136" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="170" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="204" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="238" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="272" y="48" width="26" height="26" rx="4"/><rect class="rq-slot" x="306" y="48" width="26" height="26" rx="4"/>
+        <rect class="rq-slot" x="0" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="34" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="68" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="102" y="82" width="26" height="26" rx="4"/><rect class="rq-slot rq-live" x="136" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="170" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="204" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="238" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="272" y="82" width="26" height="26" rx="4"/><rect class="rq-slot" x="306" y="82" width="26" height="26" rx="4"/>
+        <rect class="rq-slot" x="0" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="34" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="68" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="102" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="136" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="170" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="204" y="116" width="26" height="26" rx="4"/><rect class="rq-slot rq-live" x="238" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="272" y="116" width="26" height="26" rx="4"/><rect class="rq-slot" x="306" y="116" width="26" height="26" rx="4"/>
+        <rect class="rq-slot" x="0" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="34" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="68" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="102" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="136" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="170" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="204" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="238" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="272" y="150" width="26" height="26" rx="4"/><rect class="rq-slot" x="306" y="150" width="26" height="26" rx="4"/>
+        <text class="rq-lab" x="0" y="204">…</text>
+      </g>
+      <!-- step() returns pointers -->
+      <g class="frag" data-f="1">
+        <path class="wire" d="M346,112 H486" marker-end="url(#rq-out-a)"/>
+        <text class="rq-mono c" x="416" y="98">step()</text>
+        <text class="rq-mono b" x="500" y="26">np.ndarray[np.uint64]</text>
+        <rect class="rq-ptr" x="500" y="80" width="84" height="64" rx="8"/><rect class="rq-ptr" x="592" y="80" width="84" height="64" rx="8"/><rect class="rq-ptr" x="684" y="80" width="84" height="64" rx="8"/>
+        <text class="rq-mono c" x="542" y="120">ptr</text><text class="rq-mono c" x="634" y="120">ptr</text><text class="rq-mono c" x="726" y="120">ptr</text>
+        <text class="rq-lab" x="500" y="58">返回的是指针数组，不是 Python 对象</text>
+      </g>
+      <!-- clone -->
+      <g class="frag" data-f="2">
+        <path class="wire" d="M782,112 H1126" marker-end="url(#rq-out-a)"/>
+        <text class="rq-mono c" x="954" y="98">RequestOutput.clone(ptr)</text>
+        <rect class="rq-new" x="1418" y="56" width="44" height="44" rx="6"/>
+        <rect class="rq-new" x="1368" y="108" width="44" height="44" rx="6"/>
+        <rect class="rq-new" x="1418" y="160" width="44" height="44" rx="6"/>
+        <text class="rq-fld" x="1486" y="86">一个 RequestOutput</text>
+        <text class="rq-fld" x="1486" y="114">= 一个 token：</text>
+        <text class="rq-fld" x="1486" y="146">token_id</text>
+        <text class="rq-fld" x="1486" y="172">token_logprobs</text>
+        <text class="rq-fld" x="1486" y="198">finished …</text>
+      </g>
+      <!-- python-owned lists (history) -->
+      <text class="rq-mono b" x="1140" y="26">outputs[request_id]</text>
+      <text class="rq-mono" x="1140" y="88">"0"</text>
+      <rect class="rq-tok" x="1218" y="56" width="44" height="44" rx="6"/><rect class="rq-tok" x="1268" y="56" width="44" height="44" rx="6"/><rect class="rq-tok" x="1318" y="56" width="44" height="44" rx="6"/><rect class="rq-tok" x="1368" y="56" width="44" height="44" rx="6"/>
+      <text class="rq-mono" x="1140" y="140">"1"</text>
+      <rect class="rq-tok" x="1218" y="108" width="44" height="44" rx="6"/><rect class="rq-tok" x="1268" y="108" width="44" height="44" rx="6"/><rect class="rq-tok" x="1318" y="108" width="44" height="44" rx="6"/>
+      <text class="rq-mono" x="1140" y="192">"2"</text>
+      <rect class="rq-tok" x="1218" y="160" width="44" height="44" rx="6"/><rect class="rq-tok" x="1268" y="160" width="44" height="44" rx="6"/><rect class="rq-tok" x="1318" y="160" width="44" height="44" rx="6"/><rect class="rq-tok" x="1368" y="160" width="44" height="44" rx="6"/>
+      <text class="rq-lab" x="1140" y="234">Python 自己持有的副本，按请求攒成一串</text>
+      <!-- next step: released -->
+      <g class="frag" data-f="3">
+        <path class="rq-x" d="M512,90 L572,134 M604,90 L664,134 M696,90 L756,134"/>
+        <text class="rq-xt" x="500" y="176">下一次 step() 里槽被归还，</text>
+        <text class="rq-xt" x="500" y="204">这些指针随即失效</text>
+      </g>
+    </svg>
+
+    <div class="rq-when frag" data-f="4"><b>循环什么时候停？</b><span>每一步前问一句 <code>has_unfinished_requests()</code>：DP 组内 <code>all_reduce(MAX)</code>，任一 rank 没做完，全体继续</span></div>
+    <div class="lanes frag" data-f="4" style="--units:15">
+      <div class="lane"><span class="lane-name">DP rank 0</span>
+        <div class="track">
+          <i class="bar k-gpu" style="--s:0;--w:5">step() · 自己的 5 条请求</i>
+          <i class="bar rq-ph" style="--s:5;--w:7">step() · placeholder 步，陪跑</i>
+          <i class="bar k-cpu frag" data-f="5" style="--s:12;--w:3">flush_inflight_reqs()</i>
+          <span class="rq-end frag" data-f="5"></span>
+        </div>
+      </div>
+      <div class="lane"><span class="lane-name">DP rank 1</span>
+        <div class="track">
+          <i class="bar k-gpu" style="--s:0;--w:12">step() · 自己的 10 条请求</i>
+          <i class="bar k-cpu frag" data-f="5" style="--s:12;--w:3">flush_inflight_reqs()</i>
+          <span class="rq-end frag" data-f="5"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cite">deepinfer/entrypoints/llm.py:176-186 · engine/llm_engine.py:665-679, 866-870 · csrc/engine/outputs.hpp:51</div>
+  <aside class="notes">
+    <p>最后一段：结果怎么回到你手里。左边是 C++ 的对象池，每生成一个 token 占一个 <code>RequestOutput</code>。〔下一步〕<code>step</code> 返回的不是 Python 对象，而是一组指向池子的指针。〔下一步〕离线封装拿到就 <code>clone</code>，按请求号攒成一串。为什么非拷一份不可？〔下一步〕因为下一次 <code>step</code> 里这些槽就被归还，指针随即失效。自己驱动引擎的话，这是第一个坑。</p>
+    <p>〔下一步〕循环何时停？每一步前所有 rank 对「我还有活吗」取最大值，所以先做完的 rank 0 也得跑空的 placeholder 步陪着。〔下一步〕全体没活了，最后一拍是 flush，把异步调度下还在途的那一步输出取回来。主线走通了，接下来钻进调度器。</p>
+  </aside>
+</section>

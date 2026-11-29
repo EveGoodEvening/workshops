@@ -1,0 +1,245 @@
+<style>
+/* ---------- vl-bench ---------- */
+#vl-bench .vb { display: grid; grid-template-columns: 150px 1fr; column-gap: 22px; row-gap: 30px; align-items: center; }
+#vl-bench .vb-l { font-size: 26px; font-weight: 600; color: var(--ink-2); text-align: right; line-height: 1.25; }
+#vl-bench .vb-l small { display: block; font-size: 20px; font-weight: 400; color: var(--muted); }
+#vl-bench .vb-prep { display: flex; align-items: stretch; }
+#vl-bench .vb-prep .node { padding: 12px 22px; font-size: 24px; }
+#vl-bench .vb-prep .node b { font-size: 27px; }
+#vl-bench .vb-prep .arr { flex-basis: 250px; }
+#vl-bench .vb-prep .arr::before { font-size: 21px; }
+#vl-bench .vb-row { display: grid; grid-template-columns: minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,2.4fr) minmax(0,1.5fr) minmax(0,.8fr); gap: 8px; }
+#vl-bench .seg {
+  height: 104px; border-radius: 10px; min-width: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  line-height: 1.25; white-space: nowrap;
+  border: 2.5px dashed #9aa7b9; color: var(--ink-2);
+  background: repeating-linear-gradient(135deg, #e3e8ef 0 10px, #eef1f5 10px 20px);
+}
+#vl-bench .seg b { font-size: 25px; font-weight: 600; }
+#vl-bench .seg span { font-size: 20px; font-family: var(--mono); }
+#vl-bench .seg.on { background: var(--k, var(--muted)); border: 2.5px solid var(--k, var(--muted)); color: #fff; }
+#vl-bench .seg.end { background: none; border: 0; color: var(--muted); align-items: flex-start; padding-left: 12px; }
+#vl-bench .seg.end span { font-family: var(--sans); font-size: 21px; }
+#vl-bench .vb-zoom { margin-top: -22px; }
+#vl-bench .vb-zl { margin-top: 14px; }
+/* funnel: top edge = the decode 测量窗 column (2.7fr + 2 gaps … 5.1fr + 3 gaps), bottom edge = full width */
+#vl-bench .vb-funnel {
+  height: 36px; background: linear-gradient(var(--decode-bg), #ffd0b3);
+  clip-path: polygon(calc((100% - 32px) / 7.4 * 2.7 + 16px) 0, calc((100% - 32px) / 7.4 * 5.1 + 24px) 0, 100% 100%, 0 100%);
+}
+#vl-bench .vb-under { display: grid; grid-template-columns: 590px 1fr; gap: 36px; align-items: center; margin-top: 12px; }
+#vl-bench .vb-strip { display: flex; align-items: stretch; height: 64px; border-left: 4px solid var(--ink); }
+#vl-bench .vb-strip i {
+  flex: 1; border-right: 4px solid var(--ink); background: var(--decode-bg);
+  border-top: 2.5px solid var(--decode); border-bottom: 2.5px solid var(--decode);
+  font-style: normal; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 600;
+}
+#vl-bench .vb-strip i.bad {
+  flex: 1.9; color: var(--entry); border-top-color: var(--entry); border-bottom-color: var(--entry);
+  background: repeating-linear-gradient(135deg, #f7d4d4 0 10px, #fbe9e9 10px 20px);
+}
+#vl-bench .vb-cap { font-size: 22px; color: var(--ink-2); line-height: 1.4; }
+#vl-bench .vb-f { font-family: var(--mono); font-size: 23px; line-height: 1.9; white-space: nowrap; }
+#vl-bench .vb-f b { font-weight: 600; }
+#vl-bench .legend { margin-top: 22px; padding-left: 172px; font-size: 22px; }
+#vl-bench .sw { display: inline-block; width: 44px; height: 24px; border-radius: 6px; vertical-align: -4px; margin-right: 8px; }
+#vl-bench .sw.off { border: 2.5px dashed #9aa7b9; background: repeating-linear-gradient(135deg, #e3e8ef 0 6px, #eef1f5 6px 12px); }
+#vl-bench .sw.p { background: var(--prefill); }
+#vl-bench .sw.d { background: var(--decode); margin-left: -2px; }
+
+/* ---------- vl-pareto ---------- */
+#vl-pareto .lede { margin-bottom: 18px !important; }
+#vl-pareto .vp { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+#vl-pareto .vp-fig { background: #fff; border: 2.5px solid var(--k); border-radius: 14px; padding: 12px 16px 8px; display: flex; justify-content: center; }
+#vl-pareto .vp-fig img { height: 476px; width: auto; display: block; }
+#vl-pareto .vp-h { font-size: 27px; font-weight: 600; margin: 12px 0 2px; }
+#vl-pareto .vp-t { font-size: 23px; line-height: 1.42; color: var(--ink-2); }
+#vl-pareto .vp-t .approx { color: var(--muted); }
+#vl-pareto .callout { margin-top: 14px; font-size: 24px; padding: 10px 24px; white-space: nowrap; }
+
+/* ---------- vl-tests ---------- */
+#vl-tests .vt { display: grid; grid-template-columns: 1180px 1fr; gap: 52px; align-items: stretch; }
+#vl-tests .vt-h { font-size: 27px; font-weight: 600; color: var(--ink-2); margin-bottom: 14px; }
+#vl-tests .vt-h span { font-weight: 400; color: var(--muted); font-size: 22px; margin-left: 10px; }
+#vl-tests .vt-rows { display: flex; flex-direction: column; gap: 12px; }
+#vl-tests .vt-r { display: grid; grid-template-columns: 196px 1fr 176px 1fr; gap: 12px; align-items: stretch; }
+#vl-tests .vt-n { font-size: 25px; font-weight: 600; line-height: 1.2; align-self: center; }
+#vl-tests .vt-n small { display: block; font-family: var(--mono); font-size: 20px; font-weight: 400; color: var(--muted); margin-top: 3px; }
+#vl-tests .vt-b {
+  background: var(--k-bg, var(--surface)); border: 2.5px solid var(--k, var(--muted)); border-radius: 12px;
+  padding: 8px 16px; font-size: 22px; line-height: 1.3; min-height: 78px;
+  display: flex; align-items: center;
+}
+#vl-tests .vt-op {
+  background: var(--ink); color: #fff; border-radius: 12px; font-family: var(--mono); font-size: 22px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; text-align: center; line-height: 1.2;
+}
+#vl-tests .vt-op.stat { background: var(--surface); color: var(--ink); border: 2.5px dashed var(--ink-2); }
+#vl-tests .vt-right { display: flex; flex-direction: column; }
+#vl-tests .vt-scores { flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: var(--surface); border: 2.5px solid var(--line); border-radius: 14px; padding: 20px 30px; }
+#vl-tests .vt-s { display: grid; grid-template-columns: 1fr; }
+#vl-tests .vt-s + .vt-s { border-top: 2px solid var(--line-2); padding-top: 14px; }
+#vl-tests .num { font-size: 86px; font-family: var(--sans); font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+#vl-tests .num-label { font-size: 23px; margin-top: 6px; }
+#vl-tests .num-label b { color: var(--ink); }
+#vl-tests .vt-foot { font-size: 21px; color: var(--muted); margin-top: 10px; line-height: 1.4; }
+</style>
+
+<section class="slide divider" id="vl-open" data-sec="验证">
+  <div class="sec-no">11</div>
+  <h2>怎么知道它又快又对</h2>
+  <p class="lede">快，看稳态窗口里的 benchmark；对，看逐位相等的回归和三套评测集。</p>
+  <aside class="notes">
+    <p>前面十节讲的都是“它怎么做”。最后一节换个角度：凭什么相信它真的快、而且没算错？仓库里其实给了两套独立的答案，一套量速度，一套验正确，我们各看一眼。</p>
+  </aside>
+</section>
+
+<section class="slide" id="vl-bench">
+  <h2>benchmark 只在稳态窗口里计数，其余全部不算</h2>
+  <p class="lede"><code>examples/benchmark.py</code> 手动驱动 <code>llm_engine.step()</code>，一次运行同时量 prefill 和 decode。</p>
+  <div class="body">
+    <div class="vb">
+      <div class="vb-l frag" data-f="1">建批</div>
+      <div class="vb-prep frag" data-f="1">
+        <div class="node k-prefill"><b>1 个 source 请求</b>先把缓存前缀 prefill 完：<span style="font-family:var(--mono);font-size:22px">context_length − non_cached_tokens</span></div>
+        <div class="arr" data-label="scheduler.fork_seq"></div>
+        <div class="node k-kv"><b>fork 出整批 max(N, K) 个请求</b>共享这段前缀 KV，每个只剩自己的非缓存后缀要算</div>
+      </div>
+
+      <div class="vb-l frag" data-f="2">prefill</div>
+      <div class="vb-row frag" data-f="2">
+        <div class="seg"><b>warmup</b><span>5 步 · 日志关</span></div>
+        <div class="seg"><b>logged 段</b><span>日志每 5 步，读 moe_lb</span></div>
+        <div class="seg on k-prefill"><b>测量窗</b><span>11 个样本 → 10 个区间 · 日志关</span></div>
+        <div class="seg"><b>torch.profiler</b><span>2 个满 chunk</span></div>
+        <div class="seg"><b>尾 chunk</b></div>
+      </div>
+
+      <div class="vb-l frag" data-f="3">decode</div>
+      <div class="vb-row frag" data-f="3">
+        <div class="seg"><b>warmup</b><span>50 步 · 日志关</span></div>
+        <div class="seg"><b>logged 段</b><span>60 步 · 日志每 20 步</span></div>
+        <div class="seg on k-decode"><b>测量窗</b><span>61 个满 batch 样本 → 60 个区间</span></div>
+        <div class="seg"><b>torch.profiler</b><span>3 + 2 步 · 放在最后</span></div>
+        <div class="seg end"><span>rank 0<br>打印指标</span></div>
+      </div>
+
+      <div class="vb-l vb-zl frag" data-f="4">窗口里<small>再筛一次</small></div>
+      <div class="vb-zoom frag" data-f="4">
+        <div class="vb-funnel"></div>
+        <div class="vb-strip"><i></i><i></i><i></i><i></i><i></i><i class="bad">flush 丢掉</i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="vb-under">
+          <div class="vb-cap">每步记一个时间戳，相邻两个算一个区间；撞上 MoE LB 统计 flush（EP all_gather，十几毫秒抖动）的区间不要。</div>
+          <div class="vb-f">
+            <div><b class="tk k-decode">decode_avg_sps</b> = len(clean) / sum(clean)</div>
+            <div><b class="tk k-prefill">prefill tok/s/GPU</b> = window_tokens / window_seconds / cp_size</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="legend frag" data-f="2"><span><i class="sw off"></i>跑了，但不进读数</span><span style="margin-left:26px"><i class="sw p"></i><i class="sw d"></i>进读数的稳态窗口</span></div>
+  </div>
+  <div class="cite">examples/benchmark.py:372, 397-409, 457-519 · examples/README.md:47-54</div>
+  <aside class="notes">
+    <p>先看“快”是怎么量的。<code>benchmark.py</code> 不走 <code>generate</code>，而是自己一步一步地调 <code>engine.step()</code>，这样它能精确控制哪几步算数。</p>
+    <p>〔下一步〕第一件事是建批：只造一个 source 请求，把缓存前缀 prefill 完，然后用调度器那一节讲过的 <code>fork_seq</code> 分叉出整批请求，大家共享前缀 KV，这就模拟了“缓存命中、只算后缀”的线上形态。</p>
+    <p>〔下一步〕prefill 这条线：先 warmup 五步；再开着日志跑一段，用来读 moe_lb 这类值；然后把日志关掉，才是真正的测量窗。profiler 排在测量之后。</p>
+    <p>〔下一步〕decode 同理：五十步 warmup，六十步带日志，再静默采六十一个满 batch 的样本。profiler 放在全场最后，因为 README 写明它退出后还会残留百分之七到十一的变慢，所以任何测量都不能排在它后面。</p>
+    <p>〔下一步〕把 decode 的测量窗放大看，窗口内还要再筛一次：EPLB 汇总负载统计的那一步会抖十几毫秒，这个区间直接丢掉。剩下的干净区间，才算出 steps per second。有了这个读数，下一页的官方曲线才看得懂。</p>
+  </aside>
+</section>
+
+<section class="slide" id="vl-pareto">
+  <h2>官方数字是两条吞吐与延迟的 Pareto 曲线</h2>
+  <p class="lede">prefill 在 4 张 SM100 上测，decode 在 64 张上测；每个点是一次 <code>benchmark.py</code>。</p>
+  <div class="body top" style="padding-top:0">
+    <div class="vp">
+      <div>
+        <div class="vp-fig k-prefill"><img src="assets/prefill_pareto.png" alt="Prefill Pareto"></div>
+        <div class="vp-h"><span class="tk k-prefill">Prefill</span>：越往右一步越久，越往上每卡吞吐越高</div>
+        <div class="vp-t">点上的数字是 <code>prefill_batch_size</code>。从 4,096 加到 65,536，一步从约 68 ms 涨到约 731 ms，吞吐只从约 6 万涨到约 9 万 tok/s/GPU <span class="approx">（图上读数）</span>。</div>
+      </div>
+      <div>
+        <div class="vp-fig k-decode"><img src="assets/decode_pareto.png" alt="Decode Pareto"></div>
+        <div class="vp-h"><span class="tk k-decode">Decode</span>：越往右每个用户越快，越往上每卡吞吐越高</div>
+        <div class="vp-t">点上的数字是 <code>decode_num_requests</code>。从 8 加到 256，每卡吞吐从约 2,600 涨到约 26,300，每用户从约 325 降到约 103 tok/s <span class="approx">（图上读数）</span>。</div>
+      </div>
+    </div>
+    <div class="callout k-decode frag">右图两个轴都乘了 <code>τ = 1 + nextn × 接受率 = 1 + 3 × 0.75 = 3.25</code>；<code>benchmark.py</code> 自己打印的吞吐按满接受 <code>1 + nextn</code> 算。</div>
+  </div>
+  <div class="cite">README.md:77-83 · examples/sweep/run_sweep.sh:29-49 · examples/sweep/plot_pareto.py:58-68</div>
+  <aside class="notes">
+    <p>把刚才的 benchmark 换着 batch 大小跑一遍，每跑一次在图上落一个点，连起来就是 README 里这两张图。脚本是 <code>examples/sweep/run_sweep.sh</code>，一次只扫一个维度。</p>
+    <p>左边是 prefill，四张卡。batch 越大，每卡吞吐越高，但一步也越久。注意曲线很快就平了：batch 从三万二翻到六万五，延迟几乎翻倍，吞吐只多一点点。这正好呼应并行那一节的结论，prefill 每个 expert 的 batch 本来就够大。</p>
+    <p>右边是 decode，六十四张卡。这是一条典型的取舍曲线：每个 rank 塞的请求越多，每卡吞吐越高，每个用户拿到 token 的速度越慢。这些具体数值是我从图上读的，是近似值。</p>
+    <p>〔下一步〕读右图要注意口径：它固定 nextn 等于 3，并假设每个草稿 token 的接受率是百分之七十五，所以每步按三点二五个 token 折算，两个轴都乘了这个系数。benchmark 自己打印的吞吐是按满接受算的，两个数不要混着比。快讲完了，接下来看“对”。</p>
+  </aside>
+</section>
+
+<section class="slide" id="vl-tests">
+  <h2>正确性分两层：数值逐位对齐，任务看 Pass@1</h2>
+  <p class="lede">敢用 <code>==</code> 比，多数靠 <code>DEEPINFER_BATCH_INVARIANT=1</code> 加 <code>golden_token_ids</code> 固定轨迹。</p>
+  <div class="body">
+    <div class="vt">
+      <div>
+        <div class="vt-h frag" data-f="1">数值层：同一件事算两遍，结果必须一样<span>tests/models · examples/yoco</span></div>
+        <div class="vt-rows">
+          <div class="vt-r frag" data-f="1">
+            <div class="vt-n">PPL golden<small>ci · ci_npu</small></div>
+            <div class="vt-b k-decode"><span>这次跑出来的每条 <code>decode_ppl</code></span></div>
+            <div class="vt-op">==</div>
+            <div class="vt-b k-decode">json 里存的 golden 值，零容差</div>
+          </div>
+          <div class="vt-r frag" data-f="1">
+            <div class="vt-n">KL<small>max_kl = 0.0</small></div>
+            <div class="vt-b k-decode">一步步 decode 得到的 logprob</div>
+            <div class="vt-op">KL ≤ 0.0</div>
+            <div class="vt-b k-prefill">同样的 token 一次 prefill 得到的 logprob</div>
+          </div>
+          <div class="vt-r frag" data-f="1">
+            <div class="vt-n">batch 无关<small>64 条 prompt</small></div>
+            <div class="vt-b">64 条成批生成的 token、logprob、top-k</div>
+            <div class="vt-op">==</div>
+            <div class="vt-b">每条单独再生成一遍</div>
+          </div>
+          <div class="vt-r frag" data-f="1">
+            <div class="vt-n">VE batch 无关</div>
+            <div class="vt-b k-ve">混在大 batch 里的每张图的 embeds</div>
+            <div class="vt-op">torch.equal</div>
+            <div class="vt-b k-ve">这张图单独编码的 baseline</div>
+          </div>
+          <div class="vt-r frag" data-f="1">
+            <div class="vt-n">YOCO 截断<small>yoco_equiv.py</small></div>
+            <div class="vt-b k-prefill"><span><code>mask</code> 模式的 logprob 与 top-K</span></div>
+            <div class="vt-op">逐元素相等</div>
+            <div class="vt-b k-prefill"><span><code>compact</code> 模式：真正省掉计算</span></div>
+          </div>
+          <div class="vt-r frag" data-f="2">
+            <div class="vt-n">sampler<small>nightly</small></div>
+            <div class="vt-b">每条轨迹随机化 PIT 后的 KS 分位数</div>
+            <div class="vt-op stat">KS 检验<br>p &gt; 1e-5</div>
+            <div class="vt-b">均匀分布 U(0,1)：唯一只能做统计检验的一项</div>
+          </div>
+        </div>
+      </div>
+      <div class="vt-right frag" data-f="3">
+        <div class="vt-h">任务层：eval/ 的参考 Pass@1</div>
+        <div class="vt-scores">
+          <div class="vt-s"><div class="num">99.9<small>%</small></div><div class="num-label"><b>AIME 2026</b> · 30 题 × 每题 32 次采样</div></div>
+          <div class="vt-s"><div class="num">93.4<small>%</small></div><div class="num-label"><b>GPQA Diamond</b> · 198 题 × 8 次</div></div>
+          <div class="vt-s"><div class="num">42.6<small>%</small></div><div class="num-label"><b>HLE-Full</b> · 2500 题 × 1 次 · LLM judge</div></div>
+        </div>
+        <div class="vt-foot">先生成落盘，再单独打分；<code>coverage_complete</code> 为 true 时 Pass@1 才有效。</div>
+      </div>
+    </div>
+  </div>
+  <div class="cite">tests/models/test_offline_inference.py:158 · test_kl.py:30,206 · test_batch_invariant.py:105 · test_ve_batch_invariant.py:124 · test_sampler.py:246 · examples/yoco/README.md:8 · eval/README.md:13-17,203-217</div>
+  <aside class="notes">
+    <p>“对”分两层来验。〔下一步〕左边这层是数值层，套路只有一个：同一件事用两种方式各算一遍，要求结果一模一样。</p>
+    <p>最硬的是 PPL 回归，它是核心 CI 测试，拿浮点数直接用双等号比，没有容差。KL 测试把逐步 decode 的 logprob 和整段 prefill 的 logprob 对比，上界写的是零。batch 无关测试是成批跑和单条跑逐 token 相等。图像编码和 YOCO 的两种截断模式也是逐位比较。这些测试大多敢这么写，靠的是采样那一节讲的 batch-invariant 全栈开关，再加上用 <code>golden_token_ids</code> 固定轨迹，把“随机采样”变成“可以比较”。</p>
+    <p>〔下一步〕只有 sampler 本身没法逐位比，因为它的职责就是随机，所以对每条轨迹做随机化 PIT，再用 KS 检验看分布对不对。</p>
+    <p>〔下一步〕右边是任务层：<code>eval</code> 目录在离线 API 上跑三套评测集，生成和打分分成两个阶段，换 judge 不用重新生成。这三个数是 README 给的参考值，文档自己也说重复运行会有小幅波动。到这里验证讲完，最后我们把整场内容收一下。</p>
+  </aside>
+</section>

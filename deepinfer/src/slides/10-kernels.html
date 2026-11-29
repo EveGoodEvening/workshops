@@ -1,0 +1,415 @@
+<style>
+/* ---------- kn-ve ---------- */
+#kn-ve svg text.c { text-anchor: middle; }
+#kn-ve .ah { fill: var(--ink-2); }
+#kn-ve .ahv { fill: var(--ve); }
+#kn-ve .zone-cpu { fill: #eef9f4; stroke: var(--cpu); stroke-width: 2.5; stroke-dasharray: 10 7; }
+#kn-ve .zone-gpu { fill: #fffaea; stroke: var(--prefill); stroke-width: 3; }
+#kn-ve .zt { font-size: 25px; font-weight: 600; }
+#kn-ve .zt.cpu { fill: var(--cpu); }
+#kn-ve .zt.pf { fill: #8a6600; }
+#kn-ve .nm { font-family: var(--mono); font-size: 21px; font-weight: 600; }
+#kn-ve .ds { font-size: 21px; fill: var(--ink-2); }
+#kn-ve .pic { fill: var(--ve); }
+#kn-ve .pic2 { fill: var(--surface); stroke: var(--ve); stroke-width: 2; }
+#kn-ve .padc { fill: #c9cfda; }
+#kn-ve .gl { stroke: #fff; stroke-width: 1.5; }
+#kn-ve .pill { fill: var(--surface); stroke: var(--ve); stroke-width: 2; }
+#kn-ve .wb { fill: none; stroke: var(--ve); stroke-width: 4; }
+#kn-ve .wbt { fill: var(--ve); font-weight: 600; font-size: 23px; }
+#kn-ve .tx { fill: var(--prefill-bg); stroke: var(--prefill); stroke-width: 2.5; }
+#kn-ve .slot { fill: var(--ve); stroke: var(--ve); stroke-width: 2.5; transition: fill .4s, stroke .4s; }
+#kn-ve .spc { fill: var(--ve-bg); stroke: var(--ve); stroke-width: 2.5; transition: fill .4s, stroke .4s; }
+#kn-ve .ct { font-family: var(--mono); font-size: 20px; font-weight: 600; text-anchor: middle; }
+#kn-ve .ct.w { fill: #fff; transition: fill .4s; }
+#kn-ve .brk { fill: none; stroke: var(--ink-2); stroke-width: 2.5; }
+#kn-ve:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"],[data-step="4"]) :is(.slot,.spc) { fill: var(--surface); stroke: #9aa7b9; stroke-dasharray: 7 5; }
+#kn-ve:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"],[data-step="4"]) .ct.w { fill: #9aa7b9; }
+#kn-ve:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"],[data-step="4"]) .ct.v { fill: #9aa7b9; }
+
+/* ---------- kn-libs ---------- */
+#kn-libs .mx { display: grid; grid-template-columns: 172px repeat(6, 1fr); gap: 10px; align-items: stretch; }
+#kn-libs .hd { padding: 6px 12px 10px; border-bottom: 4px solid var(--gpu); }
+#kn-libs .hd b { display: block; font-size: 29px; line-height: 1.25; }
+#kn-libs .hd span { display: block; font-size: 20px; line-height: 1.3; color: var(--muted); font-family: var(--mono); }
+#kn-libs .rw { display: flex; flex-direction: column; justify-content: center; font-size: 26px; font-weight: 600; line-height: 1.25; }
+#kn-libs .rw small { font-size: 20px; font-weight: 400; color: var(--muted); }
+#kn-libs .cl { min-height: 76px; border-radius: 10px; padding: 9px 12px; font-size: 21px; line-height: 1.32; background: var(--gpu-bg); border: 2.5px solid var(--gpu); display: flex; flex-direction: column; justify-content: center; }
+#kn-libs .cl code { background: transparent; padding: 0; font-size: 20px; font-weight: 600; }
+#kn-libs .cl.own { background: var(--gpu); color: #fff; }
+#kn-libs .cl.own code { color: #ffd9a0; }
+#kn-libs .no { min-height: 76px; border-radius: 10px; border: 2px dotted #c3ccd8; }
+#kn-libs .asc { min-height: 76px; border-radius: 10px; padding: 8px 12px; font-size: 20px; line-height: 1.32; border: 2.5px dashed var(--gpu); display: flex; flex-direction: column; justify-content: center; }
+#kn-libs .asc code { background: transparent; padding: 0; font-size: 20px; font-weight: 600; }
+#kn-libs .rw.ascl { color: var(--ink-2); }
+#kn-libs .ascl, #kn-libs .asc { margin-top: 10px; }
+#kn-libs .cl, #kn-libs .cl code { transition: opacity .28s ease, transform .28s ease, background-color .28s ease, border-color .28s ease, color .28s ease; }
+/* before its step a cell is an empty dotted slot, same as the never-used ones (no data-step = print/overview = final) */
+#kn-libs[data-step="0"] .cl[data-f="1"],
+#kn-libs:is([data-step="0"],[data-step="1"]) .cl[data-f="2"],
+#kn-libs:is([data-step="0"],[data-step="1"],[data-step="2"]) .cl[data-f="3"],
+#kn-libs:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"]) .cl[data-f="4"],
+#kn-libs:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"],[data-step="4"]) .cl[data-f="5"] {
+  opacity: 1; transform: none; background: transparent; border: 2px dotted #c3ccd8; color: transparent;
+}
+#kn-libs[data-step="0"] .cl[data-f="1"] code,
+#kn-libs:is([data-step="0"],[data-step="1"]) .cl[data-f="2"] code,
+#kn-libs:is([data-step="0"],[data-step="1"],[data-step="2"]) .cl[data-f="3"] code,
+#kn-libs:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"]) .cl[data-f="4"] code,
+#kn-libs:is([data-step="0"],[data-step="1"],[data-step="2"],[data-step="3"],[data-step="4"]) .cl[data-f="5"] code { color: transparent; }
+
+/* ---------- kn-tilelang ---------- */
+#kn-tilelang .flow .node { padding: 14px 20px; font-size: 23px; }
+#kn-tilelang .flow .node b { font-size: 26px; }
+#kn-tilelang .flow .node .mono { font-size: 20px; }
+#kn-tilelang .flow .node.fac { background: var(--ink); border-color: var(--ink); color: #fff; }
+#kn-tilelang .flow .node.fac b { font-family: var(--mono); font-size: 23px; color: #ffd9a0; }
+#kn-tilelang .two { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 22px; }
+#kn-tilelang .two .top { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; font-size: 24px; }
+#kn-tilelang .two .top .chip { font-size: 22px; }
+#kn-tilelang pre.code { font-size: 21px; line-height: 1.48; padding: 18px 24px; }
+#kn-tilelang pre.code .hl { width: calc(100% + 48px); margin: 0 -24px; padding: 0 24px; }
+#kn-tilelang .code-cap { font-family: var(--sans); font-size: 22px; color: var(--ink-2); }
+#kn-tilelang .callout { margin-top: 18px; font-size: 25px; padding: 14px 24px; }
+#kn-tilelang .callout code { font-size: 22px; }
+
+/* ---------- kn-build ---------- */
+#kn-build .cmd { display: grid; grid-template-columns: 760px 1fr; gap: 36px; align-items: center; margin-bottom: 26px; }
+#kn-build .cmd pre.code { padding: 16px 26px; }
+#kn-build .pre { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; font-size: 24px; color: var(--ink-2); }
+#kn-build .pre .chip { font-size: 22px; }
+#kn-build .pipe { display: grid; grid-template-columns: 118px 1fr 44px 1fr 44px 1fr 44px 300px; align-items: stretch; }
+#kn-build .lab { display: grid; grid-template-rows: 78px 108px 96px 108px; }
+#kn-build .lab div { display: flex; align-items: center; font-family: var(--mono); font-size: 24px; font-weight: 600; color: var(--ink-2); }
+#kn-build .lab div.sh { color: var(--muted); font-family: var(--sans); font-weight: 500; }
+#kn-build .stn { display: grid; grid-template-rows: 78px 108px 96px 108px; background: var(--surface); border: 2.5px solid var(--ink-2); border-radius: 14px; overflow: hidden; }
+#kn-build .stn > div { padding: 8px 16px; display: flex; flex-direction: column; justify-content: center; font-size: 21px; line-height: 1.35; }
+#kn-build .stn .h { background: var(--ink); color: #fff; }
+#kn-build .stn .h b { font-size: 25px; }
+#kn-build .stn .h span { font-family: var(--mono); font-size: 20px; color: #c5d0e2; }
+#kn-build .stn .sh { background: #eef1f6; border-top: 2px solid var(--line); border-bottom: 2px solid var(--line); font-weight: 600; }
+#kn-build .stn code { background: transparent; padding: 0; font-size: 20px; }
+#kn-build .stn .mono { font-size: 20px; }
+#kn-build .ar { align-self: center; height: 3px; background: var(--ink-2); position: relative; margin: 0 6px; }
+#kn-build .ar::after { content: ""; position: absolute; right: -2px; top: 50%; border: 8px solid transparent; border-left: 12px solid var(--ink-2); border-right: 0; transform: translateY(-50%); }
+#kn-build .out { display: grid; grid-template-rows: 78px 108px 96px 108px; }
+#kn-build .out > div { display: flex; flex-direction: column; justify-content: center; font-size: 21px; line-height: 1.35; }
+#kn-build .out .box { padding: 8px 14px; margin: 8px 0; font-family: var(--mono); font-size: 20px; font-weight: 600; }
+#kn-build .out .oh { font-size: 25px; font-weight: 600; }
+#kn-build .out .imp { font-family: var(--mono); font-size: 21px; font-weight: 600; color: var(--cpu); text-align: center; }
+#kn-build .callout { margin-top: 24px; font-size: 25px; padding: 14px 24px; }
+#kn-build .callout code { font-size: 22px; }
+</style>
+
+<section class="slide divider" id="kn-open" data-sec="kernel">
+  <div class="sec-no">10</div>
+  <h2>多模态与 kernel 栈</h2>
+  <p class="lede">图片怎么顺路变成 token；再往下一层，真正在设备上算的那些 kernel 来自哪里，又怎么同时跑在 NVIDIA 和 Ascend 上。</p>
+  <aside class="notes">
+    <p>前面几节都在讲引擎怎么安排工作。这一节往两头看：入口这头，图片是怎么进来的；最底下那头，真正干活的 kernel 是谁写的、怎么换平台、怎么构建。</p>
+  </aside>
+</section>
+
+<section class="slide" id="kn-ve">
+  <h2>图像在 prefill 里顺路编码，CPU 只负责 resize</h2>
+  <p class="lede">这次开源的版本没有独立的 VE 服务：视觉编码内联在 prefill 这一步的 forward 里</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 630" width="1696" height="630">
+      <defs>
+        <marker id="knv-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="8" markerHeight="8" orient="auto"><path class="ah" d="M0 0 12 6 0 12z"/></marker>
+        <marker id="knv-v" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path class="ahv" d="M0 0 12 6 0 12z"/></marker>
+      </defs>
+
+      <!-- step 1: CPU side -->
+      <!-- the two zones are the stage: always visible, filled in step by step -->
+      <text class="zt cpu" x="4" y="26">CPU：只算几何，只做 resize</text>
+      <rect class="zone-cpu" x="0" y="40" width="384" height="300" rx="16"/>
+      <text class="zt pf" x="540" y="26">GPU：prefill forward 里的 get_input_embeddings</text>
+      <rect class="zone-gpu" x="536" y="40" width="1160" height="300" rx="16"/>
+
+      <g class="frag" data-f="1">
+        <rect class="shape k-cpu" x="20" y="58" width="344" height="124" rx="12"/>
+        <text class="nm" x="38" y="96">overwrite_prompt</text>
+        <text class="ds" x="38" y="130">主进程：只按宽高算布局，</text>
+        <text class="ds" x="38" y="160">把占位符展开成 N 个 token</text>
+        <rect class="shape k-cpu" x="20" y="198" width="344" height="124" rx="12"/>
+        <text class="nm" x="38" y="236">multi_modal_mapper</text>
+        <text class="ds" x="38" y="270">worker 进程：解码，</text>
+        <text class="ds" x="38" y="300">ImageOps.contain 缩放</text>
+      </g>
+
+      <!-- step 2: hand-off + pad kernel -->
+      <g class="frag" data-f="2">
+        <path class="wire flowing k-cpu" d="M384 260 H530" marker-end="url(#knv-a)"/>
+        <text class="s m c" x="458" y="240">images_raw</text>
+        <text class="s c" x="458" y="292">HWC uint8</text>
+        <text class="s" x="4" y="374">fetch() 取回结果 → set_schedulable(id)，请求才进 prefill 调度</text>
+
+        <rect class="shape k-ve" x="556" y="58" width="256" height="264" rx="12"/>
+        <rect class="padc" x="609" y="76" width="150" height="100"/>
+        <rect class="pic" x="634" y="76" width="100" height="100"/>
+        <path class="gl" d="M634 76V176M659 76V176M684 76V176M709 76V176M734 76V176M609 101H759M609 126H759M609 151H759"/>
+        <text class="nm c" x="684" y="222">rgb_pad_to_patches</text>
+        <text class="ds c" x="684" y="258">居中 pad · 归一化</text>
+        <text class="ds c" x="684" y="288">切成 14×14 的 patch</text>
+      </g>
+
+      <!-- step 3: ViT -->
+      <g class="frag" data-f="3">
+        <path class="wire" d="M812 190 H836" marker-end="url(#knv-a)"/>
+        <rect class="shape k-ve" x="840" y="58" width="256" height="264" rx="12"/>
+        <rect class="pic" x="888" y="78" width="120" height="12" rx="3"/><rect class="pic" x="888" y="96" width="120" height="12" rx="3"/>
+        <rect class="pic" x="888" y="114" width="120" height="12" rx="3"/><rect class="pic" x="888" y="132" width="120" height="12" rx="3"/>
+        <rect class="pic" x="888" y="150" width="120" height="12" rx="3"/><rect class="pic" x="888" y="168" width="120" height="12" rx="3"/>
+        <text class="b" x="1020" y="138">×32</text>
+        <text class="nm c" x="968" y="222">VisionTransformer</text>
+        <text class="ds c" x="968" y="258">32 层 · 宽 1024 · 16 头</text>
+        <text class="ds c" x="968" y="288">多图拼成一条变长序列</text>
+      </g>
+
+      <!-- step 4: downsample + projector -->
+      <g class="frag" data-f="4">
+        <path class="wire" d="M1096 190 H1120" marker-end="url(#knv-a)"/>
+        <rect class="shape k-ve" x="1124" y="58" width="256" height="264" rx="12"/>
+        <rect class="pic" x="1166" y="90" width="34" height="34"/><rect class="pic" x="1204" y="90" width="34" height="34"/>
+        <rect class="pic" x="1166" y="128" width="34" height="34"/><rect class="pic" x="1204" y="128" width="34" height="34"/>
+        <path class="wire thin" d="M1250 126 H1284" marker-end="url(#knv-a)"/>
+        <rect class="pic" x="1296" y="80" width="34" height="22"/><rect class="pic" x="1296" y="104" width="34" height="22"/>
+        <rect class="pic" x="1296" y="128" width="34" height="22"/><rect class="pic" x="1296" y="152" width="34" height="22"/>
+        <text class="nm c" x="1252" y="222">batch_downsample</text>
+        <text class="ds c" x="1252" y="258">每 d×d 个 patch</text>
+        <text class="ds c" x="1252" y="288">按通道拼成 1 个</text>
+
+        <path class="wire" d="M1380 190 H1404" marker-end="url(#knv-a)"/>
+        <rect class="shape k-ve" x="1408" y="58" width="256" height="264" rx="12"/>
+        <rect class="pill" x="1466" y="76" width="140" height="30" rx="15"/><text class="s c" x="1536" y="98">Linear</text>
+        <rect class="pill" x="1466" y="112" width="140" height="30" rx="15"/><text class="s c" x="1536" y="134">GELU</text>
+        <rect class="pill" x="1466" y="148" width="140" height="30" rx="15"/><text class="s c" x="1536" y="170">Linear</text>
+        <text class="nm c" x="1536" y="222">MlpProjector</text>
+        <text class="ds c" x="1536" y="258">两层 MLP，对齐到</text>
+        <text class="ds c" x="1536" y="288">LLM 的 hidden 宽度</text>
+      </g>
+
+      <!-- step 5: write back -->
+      <g class="frag" data-f="5">
+        <path class="wb" d="M1536 322 V398 H887 V428" marker-end="url(#knv-v)"/>
+        <text class="wbt" x="910" y="386">replace_input_embeds：按 mm_token_type 原地写回</text>
+      </g>
+
+      <!-- token strip (always visible; image slots fill at step 5) -->
+      <text class="nm" x="0" y="466">input_embeds</text>
+      <text class="s m" x="0" y="496">[total_q, hidden]</text>
+      <g>
+        <rect class="tx" x="250" y="438" width="74" height="64" rx="8"/><text class="ct" x="287" y="477">text</text>
+        <rect class="tx" x="330" y="438" width="74" height="64" rx="8"/><text class="ct" x="367" y="477">text</text>
+        <rect class="tx" x="410" y="438" width="74" height="64" rx="8"/><text class="ct" x="447" y="477">text</text>
+        <rect class="spc" x="490" y="438" width="74" height="64" rx="8"/><text class="ct v" x="527" y="477">start</text>
+        <rect class="slot" x="570" y="438" width="74" height="64" rx="8"/><text class="ct w" x="607" y="477">img</text>
+        <rect class="slot" x="650" y="438" width="74" height="64" rx="8"/><text class="ct w" x="687" y="477">img</text>
+        <rect class="slot" x="730" y="438" width="74" height="64" rx="8"/><text class="ct w" x="767" y="477">img</text>
+        <rect class="spc" x="810" y="438" width="74" height="64" rx="8"/><text class="ct v" x="847" y="477">nl</text>
+        <rect class="slot" x="890" y="438" width="74" height="64" rx="8"/><text class="ct w" x="927" y="477">img</text>
+        <rect class="slot" x="970" y="438" width="74" height="64" rx="8"/><text class="ct w" x="1007" y="477">img</text>
+        <rect class="slot" x="1050" y="438" width="74" height="64" rx="8"/><text class="ct w" x="1087" y="477">img</text>
+        <rect class="spc" x="1130" y="438" width="74" height="64" rx="8"/><text class="ct v" x="1167" y="477">nl</text>
+        <rect class="spc" x="1210" y="438" width="74" height="64" rx="8"/><text class="ct v" x="1247" y="477">end</text>
+        <rect class="tx" x="1290" y="438" width="74" height="64" rx="8"/><text class="ct" x="1327" y="477">text</text>
+        <rect class="tx" x="1370" y="438" width="74" height="64" rx="8"/><text class="ct" x="1407" y="477">text</text>
+      </g>
+      <path class="wire" d="M1452 470 H1508" marker-end="url(#knv-a)"/>
+      <rect class="shape k-prefill" x="1514" y="430" width="182" height="80" rx="12"/>
+      <text class="b c" x="1605" y="479">LLM 主干</text>
+
+      <path class="brk" d="M490 512 V524 H1284 V512"/>
+      <text class="c" x="887" y="560">一张图占 n_llm_h × (n_llm_w + 1) + 2 个 token（示意：2 × (3 + 1) + 2 = 10）</text>
+      <rect class="slot" x="250" y="590" width="30" height="30" rx="5" style="fill:var(--ve);stroke:var(--ve);stroke-dasharray:none"/>
+      <text class="s" x="292" y="612">图像位置 ← 第 i 个图像向量</text>
+      <rect class="spc" x="600" y="590" width="30" height="30" rx="5" style="fill:var(--ve-bg);stroke:var(--ve);stroke-dasharray:none"/>
+      <text class="s" x="642" y="612">start / 换行 / end ← 三个参数向量</text>
+      <rect class="tx" x="1010" y="590" width="30" height="30" rx="5"/>
+      <text class="s" x="1052" y="612">文本 token 的 embedding 不动</text>
+    </svg>
+  </div>
+  <div class="cite">…/models/vision_encoder/vl_aligner.py:47-141 · vit.py:27-31 · deepinfer/ve/multimodal_processor.py:105, :197 · README.md:38-41</div>
+  <aside class="notes">
+    <p>先看入口：一张图是怎么变成 token 的。下面这条是 prefill 的输入向量，中间十个虚线格是给图留的位置，现在还是空的。上面两块，左边是 CPU，右边是 GPU，我们一步步往里填。</p>
+    <p>〔下一步〕CPU 做得很少：主进程只按宽高算出这张图占几个 token，把占位符展开；解码和缩放交给单独的 worker 进程，输出就是裸的 uint8 像素。〔下一步〕结果取回来，请求才被标成可调度。进了 prefill 的 forward，第一个 kernel 把图居中贴进 patch 网格、归一化、切 patch；连 pad 都留给 GPU，worker 只透传缩放后的裸 uint8 字节。〔下一步〕接着是 32 层 ViT。〔下一步〕特征每 d 乘 d 个拼成一个，过两层 MLP，对齐到语言模型的宽度。</p>
+    <p>〔下一步〕最后一个 kernel 按 token 类型原地写回：图像位置拿图像向量，起始、换行、结束拿三个参数向量。之后就是普通的 prefill。线上 VE 是独立的一段，这个版本里它是内联的。这一路用了好几个 kernel，它们从哪来？</p>
+  </aside>
+</section>
+
+<section class="slide" id="kn-libs">
+  <h2>谁在算什么：四个子模块、一个 pip 包，剩下的自己写</h2>
+  <p class="lede">一层里的每一段计算都落在某个 kernel 库上；深色一列是仓库里用 TileLang 写的 43 个 kernel</p>
+  <div class="body">
+    <div class="mx">
+      <div></div>
+      <div class="hd"><b>FlashMLA</b><span>vendor/ 子模块</span></div>
+      <div class="hd"><b>DeepGEMM</b><span>vendor/ 子模块</span></div>
+      <div class="hd"><b>DeepEP</b><span>vendor/ 子模块</span></div>
+      <div class="hd"><b>DeepSelect</b><span>vendor/ 子模块</span></div>
+      <div class="hd"><b>TileKernels</b><span>pip · 2.1.0</span></div>
+      <div class="hd"><b>仓库内 kernel</b><span>tilelang_ops/</span></div>
+
+      <div class="rw">稀疏索引<small>indexer 选块</small></div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="2"><code>…_mqa_logits</code>给候选打分</div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="4"><code>topk</code>选出 top-k</div>
+      <div class="no"></div>
+      <div class="cl own frag" data-f="5"><code>convert_kv_index</code>逻辑下标 → 物理槽位</div>
+
+      <div class="rw">attention</div>
+      <div class="cl frag" data-f="1"><span><code>sparse_fwd</code> prefill</span><span><code>with_kvcache</code> decode</span></div>
+      <div class="no"></div>
+      <div class="no"></div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="4"><code>apply_rotary</code>RoPE</div>
+      <div class="cl own frag" data-f="5"><code>store_kv_cache</code>量化后写进 KV cache</div>
+
+      <div class="rw">MoE</div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="2">分组 GEMM<span><code>…_mega_moe</code> 融合版</span></div>
+      <div class="cl frag" data-f="3"><code>EPBuffer</code>dispatch · combine</div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="4"><code>swiglu_forward…</code>SwiGLU + cast</div>
+      <div class="no"></div>
+
+      <div class="rw">残差主干<small>mHC · Engram</small></div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="2"><code>mega_mhc</code>融合的 mHC</div>
+      <div class="cl frag" data-f="3"><code>EngramBuffer</code>Engram 通信</div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="4"><code>mhc.*</code><code>engram.*</code></div>
+      <div class="cl own frag" data-f="5"><code>norm</code>RMSNorm + 残差</div>
+
+      <div class="rw">采样</div>
+      <div class="no"></div>
+      <div class="no"></div>
+      <div class="no"></div>
+      <div class="cl frag" data-f="4"><code>topk</code>top logprobs</div>
+      <div class="no"></div>
+      <div class="cl own frag" data-f="5"><code>fused_sample</code>采样 + 草稿验证</div>
+
+      <div class="rw ascl frag" data-f="6">换到 Ascend</div>
+      <div class="asc frag" data-f="6">同一个仓库<code>BUILD_TARGET=ASCEND</code></div>
+      <div class="asc frag" data-f="6">DeepGEMM-Ascend<span>包名仍是 <code>deep_gemm</code></span></div>
+      <div class="asc frag" data-f="6">DeepEP-Ascend<span>包名仍是 <code>deep_ep</code></span></div>
+      <div class="asc frag" data-f="6">同一个仓库<code>BUILD_TARGET=ASCEND</code></div>
+      <div class="asc frag" data-f="6">同一个 pip 包</div>
+      <div class="asc frag" data-f="6"><span>换成 <code>asc/</code> 后端</span><span>42 个 kernel</span></div>
+    </div>
+  </div>
+  <div class="cite">README.md:23 · .gitmodules · requirements.txt:17 · scripts/build_vendor.sh:7-17 · …/layers/attention_backend.py:64, :125</div>
+  <aside class="notes">
+    <p>README 只用一句话列了这些库的名字，没说各自管什么。这张表是从调用点读出来的：行是一层里的计算，列是库。</p>
+    <p>〔下一步〕FlashMLA 只管一件事，attention 本身，prefill 和 decode 各有入口，另有把 norm、RoPE、cast 融进去的版本。〔下一步〕DeepGEMM 是出现最多的：主要的矩阵乘都归它，包括 indexer 打分、expert 的分组 GEMM、NVIDIA 上的 gate，还有第六节说的 Mega MoE。〔下一步〕DeepEP 管通信，expert 的 dispatch 和 combine，Engram 也走它。〔下一步〕DeepSelect 就一个 top-k；TileKernels 是 pip 装的通用 kernel，SwiGLU、RoPE、mHC 这些。</p>
+    <p>〔下一步〕剩下所有库不管的缝隙，下标转换、KV 写入、采样、元数据，仓库自己用 TileLang 写了 43 个。〔下一步〕换到 Ascend，上层 import 的包名不变：GEMM 和 EP 换成带 Ascend 后缀的仓库但装出来还叫原名，自己写的这一列换一套后端。它怎么换，看下一页。</p>
+  </aside>
+</section>
+
+<section class="slide" id="kn-tilelang">
+  <h2>同一个算子两套后端：共用的只有名字和签名</h2>
+  <div class="body">
+    <div class="flow frag" data-f="1">
+      <div class="node k-cpu" style="flex:1.05"><b>wrapper：convert_kv_index()</b><div>断言形状；同文件里还有 <span style="font-family:var(--mono);font-size:21px">_ref</span> 参考实现和测试</div><span class="mono">tilelang_ops/flash_mla_utils.py</span></div>
+      <div class="arr"></div>
+      <div class="node k-cpu" style="flex:1.05"><b>ops.py：32 行的分发器</b><div>按 <span style="font-family:var(--mono);font-size:21px">PLATFORM.tilelang_ops_backend</span> 导入 <span style="font-family:var(--mono);font-size:21px">cuda/</span> 或 <span style="font-family:var(--mono);font-size:21px">asc/</span>，重导出所有 <span style="font-family:var(--mono);font-size:21px">*_tl</span></div></div>
+      <div class="arr"></div>
+      <div class="node fac" style="flex:.9"><b>ops.convert_kv_index_tl(<br>    s, k, n, block_size)</b>编译期常量进，kernel 出</div>
+    </div>
+
+    <div class="two">
+      <div class="frag" data-f="2">
+        <div class="top"><span class="chip mono k-gpu">cuda/</span>一个（位置, batch 行）一个 block，128 线程</div>
+<pre class="code"><span class="hl"><span class="kw">with</span> T.<span class="fn">Kernel</span>(s, b, threads=128) <span class="kw">as</span> (sid, bid):</span>
+    T.pdl_sync()
+    topk_idxs_fragment = T.<span class="fn">alloc_fragment</span>((k,), T.int32)
+    T.copy(topk_idxs[bid, sid, :], topk_idxs_fragment)
+    <span class="kw">for</span> k_i <span class="kw">in</span> T.<span class="fn">Parallel</span>(k):
+        <span class="kw">if</span> k_i &lt; context_lens[bid, sid]:
+            x = topk_idxs_fragment[k_i]
+            …</pre>
+        <div class="code-cap" style="font-family:var(--mono);font-size:20px;color:var(--muted)">…/tilelang_ops/cuda/flash_mla_utils.py:27-33</div>
+      </div>
+      <div class="frag" data-f="3">
+        <div class="top"><span class="chip mono k-gpu">asc/</span>每个 vector core 一个常驻任务，自己领行，4 级流水</div>
+<pre class="code"><span class="hl"><span class="kw">with</span> T.<span class="fn">Kernel</span>(num_cores) <span class="kw">as</span> pid:</span>
+    topk_in_ub = T.<span class="fn">alloc_shared</span>((k,), T.int32)
+    …
+<span class="hl">    <span class="kw">for</span> row <span class="kw">in</span> T.<span class="fn">Persistent</span>([b * s], num_cores, pid, …):</span>
+        …
+        <span class="kw">with</span> T.<span class="fn">SimtVF</span>(threads=k):
+            <span class="kw">for</span> k_i <span class="kw">in</span> T.<span class="fn">Parallel</span>(k):
+                <span class="kw">if</span> k_i &lt; context_len:</pre>
+        <div class="code-cap" style="font-family:var(--mono);font-size:20px;color:var(--muted)">…/tilelang_ops/asc/flash_mla_utils.py:32-44</div>
+      </div>
+    </div>
+
+    <div class="callout k-gpu frag" data-f="4">两边一样的只有那句算术：<code>block_tables[bid, x // block_size] * block_size + x % block_size</code>。<br>没有基类也没有注册表，后端导出同名 <code>*_tl</code> 就算接入：CUDA 43 个，Ascend 42 个，只缺 <code>detect_outlier_and_abort_tl</code>。</div>
+  </div>
+  <div class="cite">deepinfer/model_executor/layers/tilelang_ops/ops.py:15-22 · flash_mla_utils.py:10-37 · deepinfer/platform.py:57, :88</div>
+  <aside class="notes">
+    <p>拿一个小算子看它怎么换后端。<code>convert_kv_index</code> 做的事很简单：把 top-k 选出来的逻辑下标，查 block table 翻译成 KV cache 里的物理槽位。</p>
+    <p>〔下一步〕模型代码调的是 wrapper，它只做断言，然后向 <code>ops</code> 要一个同名带 <code>_tl</code> 后缀的工厂。<code>ops.py</code> 总共三十二行：看平台是 cuda 还是 asc，导入对应子包，把里面所有 <code>_tl</code> 结尾的名字搬过来。工厂吃的是编译期常量，吐出来的才是 kernel。</p>
+    <p>〔下一步〕CUDA 版是熟悉的模型：一个 block 网格，每个 block 128 个线程，数据先拷进一块 fragment 缓冲。〔下一步〕Ascend 版完全是另一种写法：按 vector core 的数量起常驻任务，每个任务自己去领行，还带多级流水。</p>
+    <p>〔下一步〕所以这里没有“一份源码两头编译”。共用的只有名字、签名、wrapper 和测试，调度模型各写各的。好处是每个平台都能写到最顺手，代价是两套后端加起来一万两千多行。最后看这一切怎么构建出来。</p>
+  </aside>
+</section>
+
+<section class="slide" id="kn-build">
+  <h2>一条命令，一个环境变量，构建两种平台</h2>
+  <p class="lede"><code>build.sh</code> 串起三站；每一站里只有上下两条不一样，中间一条两个平台共用</p>
+  <div class="body">
+    <div class="cmd">
+<pre class="code"><span class="kw">export</span> DEEPINFER_ACCELERATOR=<span class="st">nvidia</span>   <span class="cm"># 或 ascend</span>
+./build.sh</pre>
+      <div class="pre">先准备好：<span class="chip mono">GCC ≥ 13</span><span class="chip mono">Python 3.12</span><span class="chip mono">CUDA 13</span>或<span class="chip mono">CANN 9.2</span></div>
+    </div>
+
+    <div class="pipe">
+      <div class="lab">
+        <div></div>
+        <div>nvidia</div>
+        <div class="sh">两边相同</div>
+        <div>ascend</div>
+      </div>
+
+      <div class="stn frag" data-f="1">
+        <div class="h"><b>1 · 装依赖</b><span>requirements-&lt;acc&gt;.txt</span></div>
+        <div><span class="mono">torch 2.13.0+cu132</span><span class="mono">flash-attn-4 · NCCL 2.32.3</span></div>
+        <div class="sh"><span class="mono">tilelang 0.1.15</span><span class="mono">tile-kernels 2.1.0</span></div>
+        <div><span class="mono">torch 2.13.0+cpu</span><span class="mono">torch-npu 2.13.0rc1</span></div>
+      </div>
+      <div class="ar frag" data-f="2"></div>
+      <div class="stn frag" data-f="2">
+        <div class="h"><b>2 · 编 vendor 库</b><span>scripts/build_vendor.sh</span></div>
+        <div><span class="mono">DeepSelect FlashMLA</span><span class="mono">DeepEP DeepGEMM</span></div>
+        <div class="sh">装成同名 wheel<span class="mono" style="font-weight:500">deep_ep · deep_gemm · …</span></div>
+        <div><span class="mono">DeepSelect FlashMLA</span><span class="mono">DeepEP-Ascend</span><span class="mono">DeepGEMM-Ascend</span></div>
+      </div>
+      <div class="ar frag" data-f="3"></div>
+      <div class="stn frag" data-f="3">
+        <div class="h"><b>3 · 编 C++ 扩展</b><span>scripts/build.sh → setup.py</span></div>
+        <div><span class="mono">CUDAExtension</span><span class="mono">+ cuda_utils.cpp</span><span class="mono">+ graph_timer_cuda.cpp</span></div>
+        <div class="sh">11 个公共源文件<span class="mono" style="font-weight:500">→ 单个扩展 deepinfer._C</span></div>
+        <div><span class="mono">NpuExtension · -DWITH_NPU</span><span class="mono">+ asc_utils.cpp</span><span class="mono">+ graph_timer_asc.cpp</span></div>
+      </div>
+      <div class="ar frag" data-f="4"></div>
+      <div class="out frag" data-f="4">
+        <div class="oh" style="padding-left:6px">产物按平台分目录</div>
+        <div><div class="box k-cpu">deepinfer/_so/<br>nvidia-x86_64/</div></div>
+        <div class="imp">import deepinfer._C<br><span style="font-family:var(--sans);font-size:20px;font-weight:400;color:var(--muted)">解析到本平台那一份</span></div>
+        <div><div class="box k-cpu">deepinfer/_so/<br>ascend-&lt;arch&gt;/</div></div>
+      </div>
+    </div>
+
+    <div class="callout k-gpu frag" data-f="5">TileLang、<code>deep_gemm</code>、<code>deep_ep</code> 的 kernel 不在这里编译，而是运行时 JIT；缓存根目录由 <code>DEEPINFER_JIT_CACHE_DIR</code> 指定。</div>
+  </div>
+  <div class="cite">build.sh:5-25 · scripts/build_vendor.sh:7-53 · scripts/build.sh:12-29 · setup.py:22-72 · deepinfer/__init__.py:28-32 · …/worker/runtime_config.py:42-51 · README.md:48-62</div>
+  <aside class="notes">
+    <p>构建入口就是 README 里这两行：导出一个环境变量，跑 <code>build.sh</code>。不设这个变量，脚本直接报用法退出。图上中间一条是两个平台共用的，上下是各自不同的。</p>
+    <p>〔下一步〕第一站装依赖，区别主要是 torch：NVIDIA 是 CUDA 版，Ascend 是 CPU 版再加 <code>torch-npu</code>。〔下一步〕第二站把 vendor 里的子模块逐个打成 wheel。Ascend 换了两个仓库，但装进去的包名一模一样，所以上层 import 的名字不用换。〔下一步〕第三站编 C++ 扩展，就是第三节的调度器那些，十一个公共源文件，再加两个平台相关的文件。</p>
+    <p>〔下一步〕产物放在按平台命名的目录里，两个平台可以共存在同一棵代码树。〔下一步〕注意 TileLang、DeepGEMM、DeepEP 的 kernel 并不在这里编：它们是运行时 JIT 的，代码里还专门给镜像留了预热缓存的目录。到这里系统从上到下讲完了，下一节看怎么证明它又快又对。</p>
+  </aside>
+</section>

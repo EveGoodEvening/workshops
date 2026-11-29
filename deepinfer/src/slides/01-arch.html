@@ -1,0 +1,367 @@
+<style>
+/* ---------- ar-epd ---------- */
+#ar-epd .ar-wrap { position: relative; width: 1696px; height: 700px; }
+#ar-epd svg text { text-anchor: middle; }
+#ar-epd svg text.l { text-anchor: start; }
+#ar-epd svg text.e { text-anchor: end; }
+#ar-epd svg text.lb { font-size: 22px; }
+#ar-epd svg text.in { font-size: 20px; fill: var(--ink-2); }
+#ar-epd .ar-kv { stroke-width: 7; }
+#ar-epd .ar-badge circle { fill: var(--ink); }
+#ar-epd .ar-badge text { fill: #fff; font-size: 20px; font-weight: 600; }
+#ar-epd .ar-dim { transition: opacity .3s ease; }
+#ar-epd[data-step="6"] .ar-dim { opacity: .32; }
+#ar-epd .ar-ring { fill: none; stroke: var(--ink); stroke-width: 5; stroke-dasharray: 16 9; }
+#ar-epd .ar-tag rect { fill: var(--ink); }
+#ar-epd .ar-tag text { fill: #fff; font-size: 20px; font-weight: 600; }
+#ar-epd .ar-scope { position: absolute; left: 0; bottom: 0; width: 536px; font-size: 25px; line-height: 1.45; padding: 16px 22px; }
+
+/* ---------- ar-layers ---------- */
+#ar-layers .ar-cake { display: grid; grid-template-columns: 1fr 168px; grid-template-rows: repeat(5, 134px); gap: 12px 22px; }
+#ar-layers .ar-row { grid-column: 1; display: grid; grid-template-columns: 372px 1fr; align-items: center; gap: 22px; background: var(--k-bg); border-left: 12px solid var(--k); border-radius: 4px 14px 14px 4px; padding: 0 24px; }
+#ar-layers .ar-name b { display: block; font-size: 32px; line-height: 1.25; }
+#ar-layers .ar-name span { display: block; font-family: var(--mono); font-size: 20px; color: var(--ink-2); margin-top: 4px; }
+#ar-layers .ar-items { display: flex; flex-wrap: nowrap; gap: 10px; }
+#ar-layers .ar-items .chip { font-size: 22px; padding: 6px 13px; }
+#ar-layers .ar-items .chip.ar-own { background: var(--gpu); color: #fff; border-color: var(--gpu); }
+#ar-layers .ar-what { font-size: 23px; line-height: 1.3; color: var(--ink-2); margin-top: 10px; }
+#ar-layers .ar-hw { background: var(--surface); border: 2.5px solid var(--muted); border-left-width: 12px; }
+#ar-layers .ar-side { grid-column: 2; border-left: 8px solid var(--k); padding-left: 18px; display: flex; flex-direction: column; justify-content: center; }
+#ar-layers .ar-side b { font-size: 32px; color: var(--k); }
+#ar-layers .ar-side span { font-size: 21px; line-height: 1.35; color: var(--muted); margin-top: 4px; }
+#ar-layers .ar-s1 { grid-row: 1 / 3; }
+#ar-layers .ar-s2 { grid-row: 3 / 5; }
+
+/* ---------- ar-repo ---------- */
+#ar-repo .ar-map { display: flex; flex-direction: column; gap: 16px; }
+#ar-repo .ar-r { display: grid; grid-template-columns: 236px 1fr; align-items: center; gap: 18px; }
+#ar-repo .ar-d { font-family: var(--mono); font-size: 27px; font-weight: 600; text-align: right; }
+#ar-repo .ar-line { display: flex; align-items: center; gap: 16px; min-width: 0; }
+#ar-repo .ar-b { --k: var(--muted); --k-bg: var(--surface); flex: 0 0 auto; height: 58px; width: calc(var(--n) / 46360 * 1290px); background: var(--k-bg); border: 2.5px solid var(--k); border-radius: 8px; }
+#ar-repo .ar-b.k-cpu { --k: var(--cpu); --k-bg: var(--cpu-bg); }
+#ar-repo .ar-n { font-family: var(--mono); font-size: 25px; font-weight: 600; flex: 0 0 auto; }
+#ar-repo .ar-t { font-size: 24px; line-height: 1.3; color: var(--ink-2); white-space: nowrap; }
+#ar-repo .ar-big { display: flex; height: 92px; width: 1290px; flex: 0 0 auto; }
+#ar-repo .ar-seg { --k: var(--muted); --k-bg: var(--surface); flex: 0 0 calc(var(--n) / 46360 * 100%); background: var(--k-bg); border: 2.5px solid var(--k); margin-right: -2.5px; display: flex; flex-direction: column; justify-content: center; padding: 0 14px; overflow: hidden; white-space: nowrap; font-size: 23px; line-height: 1.3; transition: box-shadow .25s ease; }
+#ar-repo .ar-seg.k-gpu { --k: var(--gpu); --k-bg: var(--gpu-bg); }
+#ar-repo .ar-seg.k-cpu { --k: var(--cpu); --k-bg: var(--cpu-bg); padding: 0; }
+#ar-repo .ar-seg:first-child { border-radius: 8px 0 0 8px; }
+#ar-repo .ar-seg:last-child { border-radius: 0 8px 8px 0; margin-right: 0; }
+#ar-repo .ar-seg b { font-family: var(--mono); font-size: 24px; font-weight: 600; }
+#ar-repo .ar-seg span { font-family: var(--mono); font-size: 20px; color: var(--ink-2); }
+#ar-repo .ar-seg.ar-own { background: var(--gpu); }
+#ar-repo .ar-seg.ar-own b, #ar-repo .ar-seg.ar-own span { color: #fff; }
+#ar-repo .ar-sub { position: relative; height: 34px; width: 1290px; font-family: var(--mono); font-size: 21px; color: var(--cpu); font-weight: 600; }
+#ar-repo .ar-sub span { position: absolute; top: 4px; white-space: nowrap; }
+#ar-repo .ar-sub .ar-w { right: calc(100% - 71.58% + 6px); }
+#ar-repo .ar-sub .ar-e { left: calc(71.58% + 6px); }
+#ar-repo .ar-sub i { position: absolute; top: -4px; left: 71.58%; width: 2.5px; height: 30px; background: var(--cpu); }
+#ar-repo:not([data-step="0"]) .ar-core { box-shadow: 0 0 0 5px var(--ink); position: relative; z-index: 1; }
+#ar-repo .ar-thin { margin-top: 26px; font-size: 27px; }
+
+/* ---------- ar-process ---------- */
+#ar-process .ar-launch { display: flex; align-items: center; gap: 16px; font-size: 25px; margin-bottom: 18px; }
+#ar-process .ar-launch .chip { font-size: 23px; }
+#ar-process .ar-launch u { text-decoration: none; font-size: 30px; color: var(--ink-2); }
+#ar-process .ar-procs { display: flex; gap: 16px; height: 376px; }
+#ar-process .ar-p { flex: 0 0 152px; background: var(--surface); border: 2.5px solid var(--muted); border-radius: 14px; padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 9px; }
+#ar-process .ar-p0 { flex: 0 0 520px; border-color: var(--ink); border-width: 3.5px; }
+#ar-process .ar-h { font-family: var(--mono); font-size: 22px; font-weight: 600; text-align: center; color: var(--ink-2); }
+#ar-process .ar-p0 .ar-h { text-align: left; color: var(--ink); font-family: var(--sans); font-size: 24px; }
+#ar-process .ar-blk { --k: var(--muted); --k-bg: var(--surface); background: var(--k-bg); border: 2.5px solid var(--k); border-radius: 9px; padding: 6px 10px; font-size: 22px; line-height: 1.3; text-align: center; flex: 1; display: flex; flex-direction: column; justify-content: center; }
+#ar-process .ar-blk.k-entry { --k: var(--entry); --k-bg: var(--entry-bg); }
+#ar-process .ar-blk.k-cpu { --k: var(--cpu); --k-bg: var(--cpu-bg); }
+#ar-process .ar-blk.k-gpu { --k: var(--gpu); --k-bg: var(--gpu-bg); flex: 0 0 52px; font-family: var(--mono); font-weight: 600; }
+#ar-process .ar-blk .mono { font-size: 21px; font-weight: 600; }
+#ar-process .ar-blk small { font-size: 20px; color: var(--ink-2); }
+#ar-process .ar-in { flex: 1; display: grid; grid-template-columns: 1fr 226px; gap: 14px; min-height: 0; }
+#ar-process .ar-col { display: flex; flex-direction: column; gap: 9px; min-height: 0; }
+#ar-process .ar-cp { border: 2.5px dashed var(--muted); border-radius: 12px; padding: 8px 10px 10px; }
+#ar-process .ar-cp .ar-if { font-size: 21px; font-weight: 600; text-align: center; color: var(--ink-2); }
+#ar-process .ar-cp .ar-ring { font-size: 20px; line-height: 1.3; text-align: center; color: var(--ink-2); }
+#ar-process .ar-bus { margin-top: 0; }
+#ar-process .ar-bus .wire { stroke: var(--gpu); stroke-width: 4; }
+#ar-process .ar-strip { --k: var(--muted); background: var(--surface); border-left: 10px solid var(--k); border-radius: 4px 12px 12px 4px; padding: 11px 22px; font-size: 25px; line-height: 1.35; }
+#ar-process .ar-strip.k-gpu { --k: var(--gpu); background: var(--gpu-bg); }
+#ar-process .ar-strip.k-cpu { --k: var(--cpu); background: var(--cpu-bg); margin-top: 12px; }
+</style>
+
+<section class="slide divider" id="ar-open" data-sec="全景">
+  <div class="sec-no">01</div>
+  <h2>全景</h2>
+  <p class="lede">先看线上整套系统长什么样，再看仓库里开源的这一块落在图上的哪里。</p>
+  <aside class="notes">
+    <p>在跟着请求往里走之前，我们先花几分钟把地图铺开。这一节回答三个问题：线上的整套系统长什么样，开源的引擎在里面占哪一块，以及这一块代码自己又是怎么分层、怎么分进程的。</p>
+  </aside>
+</section>
+
+<section class="slide" id="ar-epd">
+  <h2>线上拆成 VE / Prefill / Decode 三段，KV 放在外部存储</h2>
+  <div class="body">
+    <div class="ar-wrap">
+      <svg viewBox="0 0 1696 700" width="1696" height="700">
+        <defs>
+          <marker id="ar-epd-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#33415a"/></marker>
+          <marker id="ar-epd-b" viewBox="0 0 12 12" refX="4" refY="6" markerWidth="26" markerHeight="26" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#1864ab"/></marker>
+        </defs>
+
+        <!-- everything that is NOT in this repo -->
+        <g class="ar-dim">
+          <!-- legend -->
+          <path class="wire" d="M40,136 H112" marker-end="url(#ar-epd-a)"/>
+          <text class="l s" x="126" y="143">请求</text>
+          <path class="wire k-kv ar-kv" d="M214,136 H272" marker-end="url(#ar-epd-b)"/>
+          <text class="l s" x="304" y="143">KVCache</text>
+
+          <rect class="shape k-cpu" x="560" y="20" width="260" height="72" rx="12"/>
+          <text class="b" x="690" y="64">DeepSeek Recipe</text>
+
+          <rect class="shape k-entry" x="1068" y="8" width="300" height="72" rx="12"/>
+          <rect class="shape k-entry" x="1074" y="14" width="300" height="72" rx="12"/>
+          <rect class="shape k-entry" x="1080" y="20" width="300" height="72" rx="12"/>
+          <text class="b" x="1230" y="64">Entrypoint</text>
+
+          <rect class="shape k-plain" x="30" y="190" width="390" height="66" rx="12"/>
+          <text class="lb" x="225" y="231">Vision Encoder Load Balancer</text>
+          <rect class="shape k-plain" x="630" y="190" width="300" height="66" rx="12"/>
+          <text class="lb" x="780" y="231">Prefill Load Balancer</text>
+          <rect class="shape k-plain" x="1250" y="190" width="300" height="66" rx="12"/>
+          <text class="lb" x="1400" y="231">Decode Load Balancer</text>
+
+          <rect class="shape k-ve" x="16" y="316" width="380" height="160" rx="14"/>
+          <rect class="shape k-ve" x="28" y="328" width="380" height="160" rx="14"/>
+          <rect class="shape k-ve" x="40" y="340" width="380" height="160" rx="14"/>
+          <text class="b" x="230" y="428">Vision Encoder Service</text>
+
+          <rect class="shape k-kv" x="590" y="610" width="1020" height="70" rx="12"/>
+          <text class="b" x="1100" y="654">External KVCache Storage (3FS)</text>
+        </g>
+
+        <!-- the two services that host the engine -->
+        <rect class="shape k-prefill" x="566" y="316" width="400" height="160" rx="14"/>
+        <rect class="shape k-prefill" x="578" y="328" width="400" height="160" rx="14"/>
+        <rect class="shape k-prefill" x="590" y="340" width="400" height="160" rx="14"/>
+        <rect class="shape k-plain" x="610" y="360" width="360" height="60" rx="10"/>
+        <text class="in" x="790" y="397">Expert-Parallel Load Balancer</text>
+        <text class="b" x="790" y="468">Prefill Service</text>
+
+        <rect class="shape k-decode" x="1186" y="316" width="400" height="160" rx="14"/>
+        <rect class="shape k-decode" x="1198" y="328" width="400" height="160" rx="14"/>
+        <rect class="shape k-decode" x="1210" y="340" width="400" height="160" rx="14"/>
+        <rect class="shape k-plain" x="1230" y="360" width="360" height="60" rx="10"/>
+        <text class="in" x="1410" y="397">Expert-Parallel Load Balancer</text>
+        <text class="b" x="1410" y="468">Decode Service</text>
+
+        <g class="ar-dim">
+          <!-- 1: in through Recipe and Entrypoint to a prefill instance -->
+          <g class="frag" data-f="1">
+            <text class="e" x="396" y="52">用户 JSON 请求</text>
+            <path class="wire" d="M410,44 H556" marker-end="url(#ar-epd-a)"/>
+            <path class="wire" d="M820,42 H1064" marker-end="url(#ar-epd-a)"/>
+            <text class="s" x="942" y="30">token list + 采样参数</text>
+            <path class="wire" d="M1130,92 V138 H780 V186" marker-end="url(#ar-epd-a)"/>
+            <path class="wire" d="M780,256 V312" marker-end="url(#ar-epd-a)"/>
+            <g class="ar-badge"><circle cx="955" cy="138" r="17"/><text x="955" y="145">1</text></g>
+          </g>
+          <!-- 2: images take a detour through the vision encoder -->
+          <g class="frag" data-f="2">
+            <path class="wire" d="M566,380 H505 V223 H424" marker-end="url(#ar-epd-a)"/>
+            <path class="wire" d="M225,256 V312" marker-end="url(#ar-epd-a)"/>
+            <path class="wire" d="M420,450 H562" marker-end="url(#ar-epd-a)"/>
+            <g class="ar-badge"><circle cx="505" cy="300" r="17"/><text x="505" y="307">2</text></g>
+          </g>
+          <!-- 3: cached prefix comes up from 3FS -->
+          <g class="frag" data-f="3">
+            <path class="wire k-kv ar-kv flowing" d="M790,608 V524" marker-end="url(#ar-epd-b)"/>
+            <g class="ar-badge"><circle cx="838" cy="560" r="17"/><text x="838" y="567">3</text></g>
+          </g>
+          <!-- 4: hand the request and its KV over to decode -->
+          <g class="frag" data-f="4">
+            <path class="wire" d="M990,380 H1100 V223 H1246" marker-end="url(#ar-epd-a)"/>
+            <path class="wire" d="M1400,256 V312" marker-end="url(#ar-epd-a)"/>
+            <path class="wire k-kv ar-kv flowing" d="M992,450 H1162" marker-end="url(#ar-epd-b)"/>
+            <g class="ar-badge"><circle cx="1100" cy="300" r="17"/><text x="1100" y="307">4</text></g>
+          </g>
+          <!-- 5: tokens go back out, new KV goes down to storage -->
+          <g class="frag" data-f="5">
+            <path class="wire k-kv ar-kv flowing" d="M1410,502 V586" marker-end="url(#ar-epd-b)"/>
+            <path class="wire" d="M1610,400 H1664 V56 H1384" marker-end="url(#ar-epd-a)"/>
+            <path class="wire" d="M1068,72 H824" marker-end="url(#ar-epd-a)"/>
+            <text class="s" x="942" y="100">token list</text>
+            <path class="wire" d="M560,72 H414" marker-end="url(#ar-epd-a)"/>
+            <text class="e" x="396" y="84">JSON 响应</text>
+            <g class="ar-badge"><circle cx="1664" cy="230" r="17"/><text x="1664" y="237">5</text></g>
+          </g>
+        </g>
+
+        <!-- 6: what this repository implements -->
+        <g class="frag" data-f="6">
+          <rect class="ar-ring" x="552" y="302" width="452" height="212" rx="20"/>
+          <rect class="ar-ring" x="1172" y="302" width="452" height="212" rx="20"/>
+          <g class="ar-tag"><rect x="884" y="284" width="120" height="36" rx="8"/><text x="944" y="309">本仓库</text></g>
+          <g class="ar-tag"><rect x="1504" y="284" width="120" height="36" rx="8"/><text x="1564" y="309">本仓库</text></g>
+        </g>
+      </svg>
+      <div class="callout ar-scope frag" data-f="6"><b>开源的主体是黄框和橙框里的引擎。</b>离线入口把两段合进同一个引擎：<code>EngineType.NORMAL</code>。</div>
+    </div>
+  </div>
+  <div class="cite">doc/inference_deployment_qa.md:31-39 · doc/images/architecture_overview.png · deepinfer/engine/engine_type.py:11-13</div>
+  <aside class="notes">
+    <p>这张图是照着官方部署文档里的架构图重画的。先认一下角色：紫色是视觉编码，黄色是 prefill，橙色是 decode，蓝色是 KV 存储，后面整场都用这套颜色。细线是请求，粗蓝线是 KV cache。</p>
+    <p>〔下一步〕请求进来先过 DeepSeek Recipe，把 API 协议变成 token 序列，再由 Entrypoint 交给 Prefill 负载均衡器，挑一个 prefill 实例。〔下一步〕带图片的请求会绕一趟视觉编码服务。〔下一步〕prefill 先从 3FS 把命中的前缀 KV 读上来，只算没命中的部分。〔下一步〕算完之后，请求和 KV 一起交给 decode。〔下一步〕decode 一边把 token 流回给用户，一边把新 KV 写回存储。</p>
+    <p>三段拆开，是为了让首 token 延迟和出字速度各自独立调资源。〔下一步〕而我们今天读的仓库，主体是黄框和橙框里的那个引擎，视觉编码器的模型代码也在里面，KV 存储和几个负载均衡器不在；离线入口把两段合在一个引擎里。下一页就打开这个进程。</p>
+  </aside>
+</section>
+
+<section class="slide" id="ar-layers">
+  <h2>一个引擎进程从上到下分四层，越往下越靠近设备</h2>
+  <div class="body">
+    <div class="ar-cake">
+      <div class="ar-row k-cpu">
+        <div class="ar-name"><b>Python 编排</b><span>entrypoints · engine · worker</span></div>
+        <div>
+          <div class="ar-items"><span class="chip mono">LLM</span><span class="chip mono">LLMEngine</span><span class="chip mono">Worker</span><span class="chip mono">ModelRunner</span><span class="chip mono">CudaGraphRunner</span><span class="chip mono">CacheEngine</span></div>
+          <div class="ar-what">接请求、转 step 循环，把每一步要做的事交给 worker</div>
+        </div>
+      </div>
+      <div class="ar-row k-cpu frag keep" data-f="1">
+        <div class="ar-name"><b>C++ 扩展 deepinfer._C</b><span>csrc/，用 pybind11 导出</span></div>
+        <div>
+          <div class="ar-items"><span class="chip mono">Scheduler</span><span class="chip mono">Sequence</span><span class="chip mono">BlockManager</span><span class="chip mono">prepare_tensor_input</span><span class="chip mono">zos</span><span class="chip mono">prepare_sample</span></div>
+          <div class="ar-what">每一步都要跑的 CPU 逻辑：排批、分配 block、拼输入张量</div>
+        </div>
+      </div>
+      <div class="ar-row k-gpu frag keep" data-f="2">
+        <div class="ar-name"><b>模型模块（PyTorch）</b><span>deepinfer/model_executor/models</span></div>
+        <div>
+          <div class="ar-items"><span class="chip mono">DeepseekModel</span><span class="chip mono">DeepseekDecoderLayer</span><span class="chip mono">DFlashDecoderLayer</span><span class="chip mono">v4_modules/*</span></div>
+          <div class="ar-what"><code>nn.Module</code> 只描述模型结构，把下面的 kernel 按层串起来</div>
+        </div>
+      </div>
+      <div class="ar-row k-gpu frag keep" data-f="3">
+        <div class="ar-name"><b>Kernel</b><span>tilelang_ops/ · vendor/ · pip</span></div>
+        <div>
+          <div class="ar-items"><span class="chip mono ar-own">仓库内 TileLang ops</span><span class="chip mono">FlashMLA</span><span class="chip mono">DeepGEMM</span><span class="chip mono">DeepEP</span><span class="chip mono">DeepSelect</span><span class="chip mono">TileKernels</span></div>
+          <div class="ar-what">真正在设备上执行的代码：attention、GEMM、EP 通信、top-k、采样</div>
+        </div>
+      </div>
+      <div class="ar-row ar-hw frag keep" data-f="4">
+        <div class="ar-name"><b>硬件</b><span>deepinfer/platform.py</span></div>
+        <div>
+          <div class="ar-items"><span class="chip">NVIDIA SM100 GPU</span><span class="chip mono">"cuda" + "nccl"</span><span class="chip" style="margin-left:26px">Huawei Ascend 950 NPU</span><span class="chip mono">"asc" + "hccl"</span></div>
+          <div class="ar-what">同一套上层代码，由 <code>PLATFORM</code> 选 kernel 后端和通信后端</div>
+        </div>
+      </div>
+      <div class="ar-side ar-s1 k-cpu frag" data-f="1"><b>CPU 侧</b><span>决定这一步<br>算什么</span></div>
+      <div class="ar-side ar-s2 k-gpu frag" data-f="3"><b>设备侧</b><span>把这一步<br>算出来</span></div>
+    </div>
+  </div>
+  <div class="cite">csrc/pybind.cpp:9-16 · README.md:23,33-36 · deepinfer/platform.py:57-58,88-89</div>
+  <aside class="notes">
+    <p>把刚才那个黄框或者橙框打开，里面的一个引擎进程可以切成四层软件。最上面是 Python 编排：<code>LLM</code> 是用户入口，<code>LLMEngine</code> 转 step 循环，<code>Worker</code> 负责真正执行一步。</p>
+    <p>〔下一步〕第二层是一个 C++ 扩展 <code>deepinfer._C</code>。调度器、序列对象、block 管理、输入张量的准备都在这里，这些逻辑每一步都要跑，所以下沉到了 C++。这两层我统一涂成绿色，代表 CPU 侧。</p>
+    <p>〔下一步〕第三层是 PyTorch 的模型模块，只描述结构。〔下一步〕第四层是 kernel：仓库里自己用 TileLang 写了一批，再加上 FlashMLA、DeepGEMM、DeepEP 这几个库。这两层是深蓝色，代表设备侧。〔下一步〕最底下是硬件，NVIDIA 和 Ascend 两条线，由 <code>PLATFORM</code> 对象切换后端。</p>
+    <p>记住绿色和深蓝这条分界线，后面讲异步调度，讲的就是怎么让这两边同时干活。接下来看看这几层各占多少代码。</p>
+  </aside>
+</section>
+
+<section class="slide" id="ar-repo">
+  <h2>仓库地图：六万行代码里，近四成是 TileLang kernel</h2>
+  <p class="lede">git 跟踪的 .py / .cpp / .hpp 共 60,844 行（<code>wc -l</code>），不含 <code>vendor/</code> 下的六个 submodule。</p>
+  <div class="body">
+    <div class="ar-map">
+      <div class="ar-r">
+        <span class="ar-d">deepinfer/</span>
+        <div>
+          <div class="ar-line">
+            <div class="ar-big">
+              <div class="ar-seg k-gpu ar-own" style="--n:23331"><b>model_executor/layers/tilelang_ops　23,331</b><span>cuda/ 4,968 · asc/ 7,418 · 其余是 wrapper 与测试</span></div>
+              <div class="ar-seg k-gpu" style="--n:7051"><b>models</b><span>7,051</span></div>
+              <div class="ar-seg k-cpu ar-core" style="--n:2805"></div>
+              <div class="ar-seg k-cpu ar-core" style="--n:1957"></div>
+              <div class="ar-seg" style="--n:11216"><b>其余　11,216</b><span>ve、eplb、hugging_face …</span></div>
+            </div>
+            <span class="ar-n">46,360</span>
+          </div>
+          <div class="ar-sub"><i></i><span class="ar-w">worker 2,805</span><span class="ar-e">engine 1,957</span></div>
+        </div>
+      </div>
+      <div class="ar-r">
+        <span class="ar-d">csrc/</span>
+        <div class="ar-line"><div class="ar-b k-cpu ar-core" style="--n:5908"></div><span class="ar-n">5,908</span><span class="ar-t">C++ 扩展 <code>deepinfer._C</code>；光 <code>scheduler.hpp</code> 一个文件就 1,329 行</span></div>
+      </div>
+      <div class="ar-r">
+        <span class="ar-d">tests/</span>
+        <div class="ar-line"><div class="ar-b" style="--n:3117"></div><span class="ar-n">3,117</span><span class="ar-t">pytest：采样器、batch-invariant、KL、同步守卫</span></div>
+      </div>
+      <div class="ar-r">
+        <span class="ar-d">examples/</span>
+        <div class="ar-line"><div class="ar-b" style="--n:3018"></div><span class="ar-n">3,018</span><span class="ar-t">入口脚本：<code>offline_inference.py</code>、<code>benchmark.py</code>、<code>sweep/</code>、<code>yoco/</code></span></div>
+      </div>
+      <div class="ar-r">
+        <span class="ar-d">eval/</span>
+        <div class="ar-line"><div class="ar-b" style="--n:1694"></div><span class="ar-n">1,694</span><span class="ar-t">AIME / GPQA / HLE 的评测与打分</span></div>
+      </div>
+      <div class="ar-r">
+        <span class="ar-d">deep_cluster/</span>
+        <div class="ar-line"><div class="ar-b" style="--n:656"></div><span class="ar-n">656</span><span class="ar-t">硬件探测（nvidia / ascend）与拓扑绑定</span></div>
+      </div>
+    </div>
+    <div class="callout k-cpu ar-thin frag">调度与执行的骨架其实很薄：<code>engine</code> + <code>worker</code> + <code>csrc</code> 合计 10,670 行，不到全仓库的两成。</div>
+  </div>
+  <div class="cite">deepinfer/model_executor/layers/tilelang_ops/ · csrc/engine/scheduler.hpp · .gitmodules:1-18</div>
+  <aside class="notes">
+    <p>这一页的条形长度是按真实行数画的，我对 git 跟踪的 Python 和 C++ 文件跑了一遍 <code>wc -l</code>，一共六万出头。</p>
+    <p>最显眼的是深色那一段：<code>tilelang_ops</code> 一个目录就两万三千行，占了全仓库将近四成。它里面 <code>cuda</code> 和 <code>asc</code> 两套后端各写一遍，再加上每个算子的 wrapper、参考实现和测试。也就是说，这个仓库首先是一个 kernel 仓库。往右是模型模块七千行。下面 <code>csrc</code> 是 C++ 扩展，将近六千行，其中调度器一个头文件就一千三百多行，第三节我们专门读它。</p>
+    <p>〔下一步〕反过来看，被框出来的三块，Python 的 engine、worker 加上 C++ 的 csrc，合起来才一万行多一点。所以想读懂引擎怎么转，要啃的代码量并不吓人；今天前半场走的基本就是这一万行。下一页看它跑起来是几个进程。</p>
+  </aside>
+</section>
+
+<section class="slide" id="ar-process">
+  <h2>离线运行时，每个 DP rank 是一个独占一张卡的进程</h2>
+  <p class="lede">默认 <code>--ep 8 --cp 1</code>：dp_size = ep // cp = 8，所以是 8 个进程 × 1 张卡。</p>
+  <div class="body">
+    <div class="ar-launch">
+      <span class="chip mono k-entry">python examples/offline_inference.py --ep 8</span><u>→</u>
+      <span><code>launch_dp</code> 用 <code>spawn</code> 起 8 个全新进程：先设 <code>CUDA_VISIBLE_DEVICES</code>，再 import</span>
+    </div>
+    <div class="ar-procs">
+      <div class="ar-p ar-p0">
+        <div class="ar-h">进程 · DP rank 0</div>
+        <div class="ar-in">
+          <div class="ar-col">
+            <div class="ar-blk k-entry"><span class="mono">LLM.generate()</span></div>
+            <div class="ar-blk k-cpu"><span class="mono">LLMEngine</span><small>+ C++ Scheduler</small></div>
+            <div class="ar-blk k-cpu"><span class="mono">Worker</span><small>driver，同一进程</small></div>
+            <div class="ar-blk k-gpu">GPU 0</div>
+          </div>
+          <div class="ar-col ar-cp frag keep" data-f="3">
+            <div class="ar-if">仅当 --cp &gt; 1</div>
+            <div class="ar-blk k-cpu"><span class="mono">worker-cp1</span><small>daemon 子进程</small></div>
+            <div class="ar-ring">← ShmRingBuffer<br>广播 (method, kwargs)</div>
+            <div class="ar-blk k-gpu">第 2 张卡</div>
+          </div>
+        </div>
+      </div>
+      <div class="ar-p"><div class="ar-h">rank 1</div><div class="ar-blk k-cpu">引擎</div><div class="ar-blk k-cpu">Worker</div><div class="ar-blk k-gpu">GPU 1</div></div>
+      <div class="ar-p"><div class="ar-h">rank 2</div><div class="ar-blk k-cpu">引擎</div><div class="ar-blk k-cpu">Worker</div><div class="ar-blk k-gpu">GPU 2</div></div>
+      <div class="ar-p"><div class="ar-h">rank 3</div><div class="ar-blk k-cpu">引擎</div><div class="ar-blk k-cpu">Worker</div><div class="ar-blk k-gpu">GPU 3</div></div>
+      <div class="ar-p"><div class="ar-h">rank 4</div><div class="ar-blk k-cpu">引擎</div><div class="ar-blk k-cpu">Worker</div><div class="ar-blk k-gpu">GPU 4</div></div>
+      <div class="ar-p"><div class="ar-h">rank 5</div><div class="ar-blk k-cpu">引擎</div><div class="ar-blk k-cpu">Worker</div><div class="ar-blk k-gpu">GPU 5</div></div>
+      <div class="ar-p"><div class="ar-h">rank 6</div><div class="ar-blk k-cpu">引擎</div><div class="ar-blk k-cpu">Worker</div><div class="ar-blk k-gpu">GPU 6</div></div>
+      <div class="ar-p"><div class="ar-h">rank 7</div><div class="ar-blk k-cpu">引擎</div><div class="ar-blk k-cpu">Worker</div><div class="ar-blk k-gpu">GPU 7</div></div>
+    </div>
+    <svg class="ar-bus frag" data-f="1" viewBox="0 0 1696 40" width="1696" height="40">
+      <path class="wire" d="M140,0 V22 M612,0 V22 M780,0 V22 M948,0 V22 M1116,0 V22 M1284,0 V22 M1452,0 V22 M1620,0 V22 M848,22 V40"/>
+      <path class="wire flowing" d="M140,22 H1620"/>
+    </svg>
+    <div class="ar-strip k-gpu frag" data-f="1"><b>设备侧 · EP 组</b>：8 个 rank 是一个 expert-parallel 组（NCCL / HCCL + DeepEP），MoE 层里 token 跨卡 dispatch、算完 expert 再 combine 回来</div>
+    <div class="ar-strip k-cpu frag" data-f="2"><b>CPU 侧 · cpu_dp_group</b>：gloo 后端，引擎之间只对齐标量，比如用 <code>all_reduce(MAX)</code> 问一句「还有谁没做完」</div>
+  </div>
+  <div class="cite">examples/_launch.py:35-40 · deepinfer/engine/llm_engine.py:377-413 · deepinfer/worker/base.py:129-133,290-302</div>
+  <aside class="notes">
+    <p>最后看运行时的形状。跑离线示例，默认 EP 是 8、CP 是 1，脚本会 spawn 出 8 个全新的进程，每个进程是一个 DP rank，只看得见自己那一张卡。进程里的顺序有讲究：先把可见设备的环境变量设好，再 import 框架。</p>
+    <p>看左边放大的 rank 0：一个进程里从上到下就是上一页那几层，<code>LLM</code>、引擎和调度器、driver <code>Worker</code>，Worker 不是另起的进程，就在引擎进程里直接调。也就是说每个 rank 都有自己完整的一套调度器。〔下一步〕那 8 个进程靠什么连起来？设备侧它们是一个 EP 组，MoE 层的 token 会跨卡跑到 expert 所在的那张卡上。〔下一步〕CPU 侧另有一个 gloo 组，异步调度开着时，引擎和调度器靠它对齐几个标量。</p>
+    <p>〔下一步〕只有 CP 大于 1 时才会多出子进程：driver 通过共享内存的 ring buffer，把方法名和参数广播给它们。线上不用 CP，所以大多数时候看不到。全景就到这里，下面我们放一个请求进去。</p>
+  </aside>
+</section>

@@ -1,0 +1,444 @@
+<style>
+/* ---------- shared timeline (zs-problem, zs-overlap) ---------- */
+#zs-problem .lanes, #zs-overlap .lanes { gap: 10px; }
+#zs-problem .lane-name, #zs-overlap .lane-name { font-size: 30px; line-height: 1.15; color: var(--ink); }
+#zs-problem .lane-name small, #zs-overlap .lane-name small { display: block; font-family: var(--sans); font-size: 20px; font-weight: 400; color: var(--muted); }
+#zs-problem .track, #zs-overlap .track { height: 148px; }
+#zs-problem .bar, #zs-overlap .bar { top: 10px; bottom: 10px; font-size: 20px; line-height: 1.3; text-align: center; }
+#zs-problem .bar.g, #zs-overlap .bar.g { background: var(--gpu); border-color: var(--gpu); color: #fff; font-size: 22px; }
+#zs-problem .bar.cut, #zs-overlap .bar.cut { border-radius: 8px 0 0 8px; border-right: 0; width: calc(var(--w) / var(--units) * 100%); -webkit-mask-image: linear-gradient(90deg, #000 86%, transparent); mask-image: linear-gradient(90deg, #000 86%, transparent); }
+#zs-problem .bar.wait, #zs-overlap .bar.wait { background: transparent; border: 2.5px dashed #9aa7b9; color: var(--muted); font-family: var(--sans); font-size: 22px; }
+#zs-problem .bar.idle, #zs-overlap .bar.idle { font-family: var(--sans); font-size: 24px; font-weight: 600; }
+#zs-problem .ann .track, #zs-overlap .ann .track { background: none; height: 54px; }
+#zs-problem .brk, #zs-overlap .brk {
+  position: absolute; left: calc(var(--s) / var(--units) * 100%); width: calc(var(--w) / var(--units) * 100% - 6px);
+  height: 16px; border: 3px solid var(--k, var(--ink-2)); font-size: 23px; font-weight: 600; color: var(--k, var(--ink-2)); white-space: nowrap;
+}
+#zs-problem .brk.up, #zs-overlap .brk.up { bottom: 0; border-bottom: 0; border-radius: 8px 8px 0 0; }
+#zs-problem .brk.dn, #zs-overlap .brk.dn { top: 0; border-top: 0; border-radius: 0 0 8px 8px; }
+#zs-problem .brk span, #zs-overlap .brk span { position: absolute; left: 50%; transform: translateX(-50%); }
+#zs-problem .brk.up span, #zs-overlap .brk.up span { bottom: 14px; }
+#zs-problem .brk.dn span, #zs-overlap .brk.dn span { top: 14px; }
+#zs-problem .zs-foot, #zs-overlap .zs-foot { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+#zs-problem .zs-foot .callout, #zs-overlap .zs-foot .callout { font-size: 26px; line-height: 1.42; padding: 16px 24px; }
+#zs-problem .zs-scale, #zs-overlap .zs-scale { font-size: 20px; color: var(--muted); text-align: right; margin-top: 2px; }
+
+/* ---------- zs-overlap: default = async (final), data-step 0 = sync ---------- */
+#zs-overlap .bar, #zs-overlap .brk { transition: left .9s cubic-bezier(.5,0,.2,1), width .9s cubic-bezier(.5,0,.2,1), opacity .45s ease; }
+#zs-overlap .c-ls0 { --s: 365; --w: 90; }
+#zs-overlap .c-s1  { --s: 455; --w: 115; }
+#zs-overlap .c-lf1 { --s: 570; --w: 90; }
+#zs-overlap .c-wait { --s: 660; --w: 285; }
+#zs-overlap .c-ls1 { --s: 1105; --w: 90; }
+#zs-overlap .g-idle { --s: 945; --w: 6; opacity: 0; }
+#zs-overlap .g-f1  { --s: 945; --w: 583; }
+#zs-overlap .p-step { --s: 205; --w: 740; }
+#zs-overlap .g-idle0 { opacity: 0; }
+#zs-overlap[data-step="0"] .g-idle0, #zs-overlap[data-step="1"] .g-idle0 { opacity: 1; }
+#zs-overlap[data-step="0"] .c-ls0 { --s: 205; }
+#zs-overlap[data-step="0"] .c-s1  { --s: 1105; }
+#zs-overlap[data-step="0"] .c-lf1 { --s: 1220; }
+#zs-overlap[data-step="0"] .c-wait { --s: 295; --w: 650; }
+#zs-overlap[data-step="0"] .c-ls1 { --s: 1310; }
+#zs-overlap[data-step="0"] .g-idle { --w: 365; opacity: 1; }
+#zs-overlap[data-step="0"] .g-f1  { --s: 1310; --w: 218; }
+#zs-overlap[data-step="0"] .p-step { --w: 1105; }
+#zs-overlap[data-step="0"] .p-saved { opacity: 0; }
+#zs-overlap .p-saved { border-style: dashed; }
+/* step 1 = only the two highlighted blocks have moved; post-process(N−1) arrives at step 2 */
+#zs-overlap[data-step="1"] .c-ls0 { --s: 205; }
+#zs-overlap[data-step="1"] .c-s1  { --s: 295; }
+#zs-overlap[data-step="1"] .c-lf1 { --s: 410; }
+#zs-overlap[data-step="1"] .c-wait { --s: 500; --w: 445; }
+#zs-overlap .c-tail { --s: 1400; --w: 128; }
+#zs-overlap[data-step="1"] .c-tail { --s: 1195; --w: 333; }
+#zs-overlap .w-async { display: inline; }
+#zs-overlap .w-sync { display: none; }
+#zs-overlap[data-step="0"] .w-async { display: none; }
+#zs-overlap[data-step="0"] .w-sync { display: inline; }
+#zs-overlap .bar.moved { box-shadow: 0 0 0 4px #ffd9a0; }
+#zs-overlap[data-step="0"] .bar.moved { box-shadow: none; }
+
+/* ---------- zs-how ---------- */
+#zs-how pre.code { font-size: 22px; line-height: 1.52; padding: 22px 26px; }
+#zs-how pre.code .hl { width: calc(100% + 52px); margin: 0 -26px; padding: 0 26px; }
+#zs-how pre.code .tag { color: #ffb86b; font-weight: 600; }
+#zs-how svg text.c { text-anchor: middle; }
+#zs-how .zs-call { fill: var(--cpu-bg); stroke: var(--cpu); stroke-width: 2.5; }
+#zs-how .zs-pill { fill: var(--surface); stroke: var(--cpu); stroke-width: 2; }
+#zs-how .zs-pill.hot { fill: var(--entry-bg); stroke: var(--entry); stroke-width: 3; }
+#zs-how .zs-slot { fill: var(--surface); stroke: var(--ink); stroke-width: 3; stroke-dasharray: 10 7; }
+#zs-how .zs-pt { font-family: var(--mono); font-size: 20px; text-anchor: middle; }
+#zs-how .zs-red { fill: var(--entry); font-weight: 600; }
+#zs-how .zs-num { fill: #ffb86b; }
+#zs-how .zs-numt { fill: var(--ink); font-family: var(--mono); font-size: 21px; font-weight: 600; text-anchor: middle; }
+
+/* ---------- zs-cost ---------- */
+#zs-cost svg text.c { text-anchor: middle; }
+#zs-cost .zs-zone-cpu { fill: var(--cpu-bg); stroke: var(--cpu); stroke-width: 2.5; }
+#zs-cost .zs-zone-gpu { fill: var(--gpu-bg); stroke: var(--gpu); stroke-width: 2.5; }
+#zs-cost .zs-cell { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2.5; }
+#zs-cost .zs-cell.gone { stroke-dasharray: 7 6; stroke: #9aa7b9; }
+#zs-cost .zs-cell.fresh { stroke: var(--cpu); fill: #fff; }
+#zs-cost .zs-id { font-family: var(--mono); font-weight: 600; font-size: 28px; text-anchor: middle; }
+#zs-cost .zs-tok { fill: var(--gpu); }
+#zs-cost .zs-tok.fresh { fill: var(--cpu); }
+#zs-cost .zs-tokt { fill: #fff; font-size: 26px; font-weight: 600; text-anchor: middle; }
+#zs-cost .zs-q { fill: var(--entry); font-size: 30px; font-weight: 700; text-anchor: middle; }
+#zs-cost .zs-rm { font-family: var(--mono); font-size: 28px; font-weight: 600; text-anchor: middle; }
+#zs-cost .zs-d2d { stroke: var(--gpu); stroke-width: 4; fill: none; }
+#zs-cost .zs-h2d { stroke: var(--cpu); stroke-width: 4; fill: none; }
+#zs-cost .zs-lab { paint-order: stroke; stroke: var(--gpu-bg); stroke-width: 10px; stroke-linejoin: round; }
+#zs-cost .zs-fix { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; margin-top: 22px; }
+#zs-cost .zs-fix .box { padding: 14px 22px 16px; font-size: 23px; line-height: 1.42; color: var(--ink-2); }
+#zs-cost .zs-fix b { display: block; font-size: 26px; color: var(--ink); margin-bottom: 2px; }
+#zs-cost .zs-fix code { font-size: 20px; }
+
+/* ---------- zs-guard ---------- */
+#zs-guard svg text.c { text-anchor: middle; }
+#zs-guard .zs-seg { fill: var(--cpu-bg); stroke: var(--cpu); stroke-width: 2.5; }
+#zs-guard .zs-fence { fill: none; stroke: var(--entry); stroke-width: 4; stroke-dasharray: 14 8; }
+#zs-guard .zs-fencetag { fill: var(--entry); }
+#zs-guard .zs-fencet { fill: #fff; font-family: var(--mono); font-size: 21px; font-weight: 600; text-anchor: middle; }
+#zs-guard .zs-gate { fill: var(--surface); stroke: var(--ink); stroke-width: 3; }
+#zs-guard .zs-st { font-family: var(--mono); font-size: 26px; font-weight: 600; text-anchor: middle; }
+#zs-guard .zs-sm { font-size: 21px; text-anchor: middle; fill: var(--ink-2); }
+#zs-guard .zs-smm { font-family: var(--mono); font-size: 20px; text-anchor: middle; fill: var(--ink-2); }
+#zs-guard .zs-red { fill: var(--entry); font-weight: 600; }
+#zs-guard .zs-ok { fill: var(--cpu); font-weight: 600; }
+#zs-guard .zs-low { margin-top: 26px; display: grid; grid-template-columns: 1.62fr 1fr; gap: 40px; align-items: stretch; }
+#zs-guard pre.code { font-size: 22px; padding: 18px 24px; }
+#zs-guard .zs-note { font-size: 24px; line-height: 1.42; color: var(--ink-2); margin-top: 12px; }
+#zs-guard .zs-def { background: var(--surface); border-radius: 14px; border: 2.5px solid var(--line); padding: 14px 22px 10px; }
+#zs-guard .zs-def h3 { font-size: 26px; margin-bottom: 6px; }
+#zs-guard .zs-def .r { display: grid; grid-template-columns: 190px 76px 1fr; align-items: center; gap: 12px; padding: 8px 0; border-top: 1.5px solid var(--line-2); font-size: 22px; line-height: 1.3; color: var(--ink-2); }
+#zs-guard .zs-def .r b { font-family: var(--mono); font-size: 23px; color: var(--ink); }
+#zs-guard .zs-def .on, #zs-guard .zs-def .off { font-weight: 700; font-size: 24px; text-align: center; border-radius: 8px; padding: 2px 0; }
+#zs-guard .zs-def .on { background: var(--cpu); color: #fff; }
+#zs-guard .zs-def .off { background: var(--line-2); color: var(--muted); }
+</style>
+
+<section class="slide divider" id="zs-open" data-sec="异步调度">
+  <div class="sec-no">04</div>
+  <h2>异步调度</h2>
+  <p class="lede">把 CPU 藏到 GPU 的影子里：调度和后处理一行不少，只是挪到 GPU 正在算的那段时间里去做。README 里它叫 asynchronous scheduling，代码里到处写作 ZOS。</p>
+  <aside class="notes">
+    <p>调度器用 C++ 写，是把每一步的 CPU 开销压小。这一节讲另一招：开销还在，但让 GPU 完全感觉不到。代码里它叫 ZOS。</p>
+  </aside>
+</section>
+
+<section class="slide" id="zs-problem">
+  <h2>同步循环里，GPU 每一步都要停下来等 CPU</h2>
+  <p class="lede">一步 = <code>schedule(N) → forward(N) → sample(N) → post-process(N)</code>，头尾在 CPU</p>
+  <div class="body">
+    <div class="lanes" style="--units:1528">
+      <div class="lane ann"><span class="lane-name"></span><div class="track">
+        <div class="brk up k-entry frag" data-f="2" style="--s:945;--w:365"><span>三段纯 CPU 逻辑，串在关键路径上</span></div>
+      </div></div>
+      <div class="lane"><span class="lane-name">CPU<small>引擎主线程</small></span><div class="track">
+        <i class="bar k-cpu" style="--s:0;--w:115">schedule<br>(N)</i>
+        <i class="bar k-cpu" style="--s:115;--w:90">launch<br>F(N)</i>
+        <i class="bar k-cpu" style="--s:205;--w:90">launch<br>S(N)</i>
+        <i class="bar wait" style="--s:295;--w:650">阻塞：等 sample(N) 的结果回到 CPU</i>
+        <i class="bar k-cpu" style="--s:945;--w:160">post-<br>process(N)</i>
+        <i class="bar k-cpu" style="--s:1105;--w:115">schedule<br>(N+1)</i>
+        <i class="bar k-cpu" style="--s:1220;--w:90">launch<br>F(N+1)</i>
+        <i class="bar k-cpu" style="--s:1310;--w:90">launch<br>S(N+1)</i>
+        <i class="bar wait cut" style="--s:1400;--w:128"></i>
+      </div></div>
+      <div class="lane"><span class="lane-name">GPU</span><div class="track">
+        <i class="bar idle frag" data-f="1" style="--s:0;--w:205">空转</i>
+        <i class="bar g" style="--s:205;--w:560">forward(N)</i>
+        <i class="bar g" style="--s:765;--w:180">sample(N)</i>
+        <i class="bar idle frag" data-f="1" style="--s:945;--w:365">空转</i>
+        <i class="bar g cut" style="--s:1310;--w:218">forward(N+1)</i>
+      </div></div>
+      <div class="lane ann"><span class="lane-name"></span><div class="track">
+        <div class="brk dn frag" data-f="1" style="--s:205;--w:1105"><span>一步的周期 = GPU 计算 + CPU 的调度和后处理</span></div>
+      </div></div>
+    </div>
+    <div class="zs-scale">launch F / S = 发射 forward / sample，发射后立即返回 · 时间比例为示意</div>
+    <div class="zs-foot frag" data-f="3">
+      <div class="callout k-entry">把调度器搬进 C++，只能让红条变短。<b>异步调度要让它消失。</b></div>
+      <div class="callout">这条时间线今天还在代码里：prefill 步，或者设 <code>DEEPINFER_ZERO_OVERHEAD_SCHEDULING=0</code>，走的就是它。</div>
+    </div>
+  </div>
+  <div class="cite">doc/inference_deployment_qa.md:330 · deepinfer/worker/worker.py:182-185</div>
+  <aside class="notes">
+    <p>先看不做优化时的一步。CPU 调度、发射 forward 和 sample，然后只能等，因为后处理要用采样出来的 token。结果回到 CPU 才做 post-process，接着调度下一步，再发射。</p>
+    <p>〔下一步〕问题在这两段红色：CPU 忙后处理和调度时，GPU 没活干，一步的周期等于 GPU 计算加上 CPU 这几段。〔下一步〕它们是纯 CPU 逻辑，却串在关键路径上。图上宽度只是示意，仓库没给这段空转的占比。</p>
+    <p>〔下一步〕上一节把调度器搬进 C++ 是把红条压短，这一节要把它抹掉。这条同步时间线也没删，prefill 步和关掉开关时走的就是它。</p>
+  </aside>
+</section>
+
+<section class="slide" id="zs-overlap" data-steps="3">
+  <h2>把下一步的调度提前，GPU 就一刻不停</h2>
+  <p class="lede">GPU 跑 <code>forward(N) → sample(N)</code> 的时候，CPU 同时做上一步的后处理和下一步的调度</p>
+  <div class="body">
+    <div class="lanes" style="--units:1528">
+      <div class="lane ann"><span class="lane-name"></span><div class="track">
+        <div class="brk up k-cpu frag" data-f="2" style="--s:205;--w:455"><span>趁 GPU 在算第 N 步，CPU 干完这四件</span></div>
+      </div></div>
+      <div class="lane"><span class="lane-name">CPU<small>引擎主线程</small></span><div class="track">
+        <i class="bar k-cpu" style="--s:0;--w:115">schedule<br>(N)</i>
+        <i class="bar k-cpu" style="--s:115;--w:90">launch<br>F(N)</i>
+        <i class="bar k-cpu frag" data-f="2" style="--s:205;--w:160">post-<br>process(N−1)</i>
+        <i class="bar k-cpu c-ls0">launch<br>S(N)</i>
+        <i class="bar k-cpu c-s1 moved">schedule<br>(N+1)</i>
+        <i class="bar k-cpu c-lf1 moved">launch<br>F(N+1)</i>
+        <i class="bar wait c-wait"><span class="w-sync">阻塞：等 sample(N) 的结果回到 CPU</span><span class="w-async">等 sample(N) 结束</span></i>
+        <i class="bar k-cpu" style="--s:945;--w:160">post-<br>process(N)</i>
+        <i class="bar k-cpu c-ls1">launch<br>S(N+1)</i>
+        <i class="bar k-cpu frag" data-f="2" style="--s:1195;--w:115">schedule<br>(N+2)</i>
+        <i class="bar k-cpu frag" data-f="2" style="--s:1310;--w:90">launch<br>F(N+2)</i>
+        <i class="bar wait cut c-tail"></i>
+      </div></div>
+      <div class="lane"><span class="lane-name">GPU</span><div class="track">
+        <i class="bar idle g-idle0" style="--s:0;--w:205">空转</i>
+        <i class="bar g frag" data-f="2" style="--s:0;--w:205">sample(N−1)</i>
+        <i class="bar g" style="--s:205;--w:560">forward(N)</i>
+        <i class="bar g" style="--s:765;--w:180">sample(N)</i>
+        <i class="bar idle g-idle">空转</i>
+        <i class="bar g cut g-f1">forward(N+1)</i>
+      </div></div>
+      <div class="lane ann"><span class="lane-name"></span><div class="track">
+        <div class="brk dn p-step"><span>一步的周期<span class="w-async" style="position:static;transform:none"> = GPU 计算</span></span></div>
+        <div class="brk dn k-entry p-saved" style="--s:945;--w:365"><span>每步省下这一段</span></div>
+      </div></div>
+    </div>
+    <div class="zs-scale">launch F / S = 发射 forward / sample，发射后立即返回 · 时间比例为示意</div>
+    <div class="zs-foot frag" data-f="3">
+      <div class="callout k-cpu"><b>CPU 等 GPU 不要紧，GPU 等 CPU 才是浪费。</b>CPU 的活一样没少，全部落在 GPU 的计算时间里。</div>
+      <div class="callout k-entry">被挪动的是时序：<code>schedule(N+1)</code> 跑在 <code>post-process(N)</code> 之前，它看不到第 N 步的结果。</div>
+    </div>
+  </div>
+  <div class="cite">doc/inference_deployment_qa.md:334 · deepinfer/worker/worker.py:96-102, 143-144</div>
+  <aside class="notes">
+    <p>还是刚才的同步时间线。现在只做一件事：不等第 N 步的结果，先把第 N+1 步的调度和 forward 发射做掉。</p>
+    <p>〔下一步〕带橙边的两块滑到了 GPU 下面。forward(N+1) 早早排上队，sample(N) 一结束就接着跑，红色空转没了。</p>
+    <p>〔下一步〕把前后两步也补上，稳态下每一步都这样：GPU 算第 N 步时，CPU 依次处理第 N−1 步的结果、发射 sample(N)、调度第 N+1 步、发射 forward(N+1)，然后才等。文档里 post-process 的编号和代码差一位，这里按代码画。</p>
+    <p>〔下一步〕CPU 还会等，但等的是 GPU，不亏。代价在右边：调度第 N+1 步时看不到第 N 步的结果。</p>
+  </aside>
+</section>
+
+<section class="slide" id="zs-how">
+  <h2>没有线程，没有队列：只把一次调用挪到下一步</h2>
+  <div class="body">
+    <div class="cols c64 mid">
+      <div>
+<pre class="code"><span class="cm"># 1. forward curr step</span>
+<span class="hl">main_model_output = self.model_runner.<span class="fn">execute_main_model</span>(…)     <span class="tag">①</span></span>
+…
+<span class="cm"># 2. post process prev step</span>
+<span class="hl">request_outputs = self.<span class="fn">_post_process_step</span>(self.prev_step_state) <span class="tag">②</span></span>
+
+<span class="cm"># 3. sample curr step（…）</span>
+sampler_output = self.model_runner.<span class="fn">execute_sample</span>(…)
+…
+sample_end_evt = torch.cuda.<span class="fn">Event</span>(enable_timing=<span class="kw">True</span>)
+sample_end_evt.<span class="fn">record</span>()
+…
+<span class="cm"># 4. … ZOS decode 步留到下一步（与 forward 重叠）</span>
+<span class="kw">if</span> is_prompt <span class="kw">or not</span> envs.DEEPINFER_ZERO_OVERHEAD_SCHEDULING:
+    request_outputs = …self.<span class="fn">_post_process_step</span>(curr_step_state)…
+    self.prev_step_state = <span class="kw">None</span>
+<span class="kw">else</span>:
+<span class="hl">    self.prev_step_state = curr_step_state                      <span class="tag">③</span></span></pre>
+        <div class="code-cap">deepinfer/worker/worker.py:113-187 · Worker.execute_model_step（节选）</div>
+      </div>
+      <svg viewBox="0 0 630 618" width="630" height="618">
+        <defs>
+          <marker id="zs-how-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#15223a"/></marker>
+        </defs>
+        <!-- call N -->
+        <g class="frag" data-f="1">
+          <rect class="zs-call" x="0" y="0" width="630" height="150" rx="14"/>
+          <text class="b" x="22" y="38">第 N 次调用</text>
+          <rect class="zs-pill" x="18" y="56" width="190" height="52" rx="8"/><text class="zs-pt" x="113" y="89">launch F(N)</text>
+          <rect class="zs-pill" x="220" y="56" width="190" height="52" rx="8"/><text class="zs-pt" x="315" y="89">post(N−1)</text>
+          <rect class="zs-pill" x="422" y="56" width="190" height="52" rx="8"/><text class="zs-pt" x="517" y="89">launch S(N)</text>
+          <circle class="zs-num" cx="196" cy="56" r="16"/><text class="zs-numt" x="196" y="63">①</text>
+          <text class="s" x="22" y="136">launch 只把活交给 GPU 就返回，不等它算完</text>
+        </g>
+        <!-- register -->
+        <g class="frag" data-f="2">
+          <path class="wire" d="M517,150 V206" marker-end="url(#zs-how-a)"/>
+          <circle class="zs-num" cx="560" cy="178" r="16"/><text class="zs-numt" x="560" y="185">③</text>
+          <text class="s" x="496" y="186" text-anchor="end">结果不取回，整步状态存起来</text>
+          <rect class="zs-slot" x="60" y="212" width="570" height="148" rx="14"/>
+          <text class="m b" x="82" y="250">self.prev_step_state</text>
+          <text class="s m" x="82" y="286">sampler_output · sample_end_evt</text>
+          <text class="s m" x="82" y="316">seq_metadata_list · scheduler_outputs</text>
+          <text class="s" x="82" y="346" style="font-size:20px">采样结果还是 GPU 上的张量</text>
+        </g>
+        <!-- call N+1 -->
+        <g class="frag" data-f="3">
+          <path class="wire" d="M315,360 V402" marker-end="url(#zs-how-a)"/>
+          <rect class="zs-call" x="0" y="410" width="630" height="206" rx="14"/>
+          <text class="b" x="22" y="448">第 N+1 次调用</text>
+          <rect class="zs-pill" x="18" y="466" width="190" height="52" rx="8"/><text class="zs-pt" x="113" y="499">launch F(N+1)</text>
+          <rect class="zs-pill hot" x="220" y="466" width="190" height="52" rx="8"/><text class="zs-pt" x="315" y="499">post(N)</text>
+          <rect class="zs-pill" x="422" y="466" width="190" height="52" rx="8"/><text class="zs-pt" x="517" y="499">launch S(N+1)</text>
+          <circle class="zs-num" cx="398" cy="466" r="16"/><text class="zs-numt" x="398" y="473">②</text>
+          <text class="zs-red" x="22" y="556">每步固定的阻塞点，在 post 的开头：</text>
+          <text class="m" x="22" y="592" style="font-size:22px">step_state.sample_end_evt.synchronize()</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+  <div class="cite">deepinfer/worker/worker.py:143-144, 182-187, 262-263 · deepinfer/worker/zos_status.py:9-20</div>
+  <aside class="notes">
+    <p>说到异步调度，很多人以为有调度线程加任务队列。都没有，就是上一节那个函数，单线程顺序执行。</p>
+    <p>〔下一步〕第一处，发射 forward：launch 把活交给 GPU 就返回。重叠靠的是 CUDA 本身的异步执行，引擎没有自己造并发。</p>
+    <p>〔下一步〕第三处是整个开关：异步调度下的 decode 步采样完不取结果，把这一步的状态整个存进 <code>prev_step_state</code>，采样输出还是 GPU 上的张量。</p>
+    <p>〔下一步〕下一次调用先发射自己的 forward，再回头处理存下的那一步。默认配置下，每一步固定的阻塞点就在这里：等上一步 sample 结束的那个 event。时序挪了，账怎么平？</p>
+  </aside>
+</section>
+
+<section class="slide" id="zs-cost">
+  <h2>代价：调度器看到的世界晚一步，补丁主要打在 GPU 上</h2>
+  <div class="body">
+    <svg viewBox="0 0 1696 452" width="1696" height="452">
+      <defs>
+        <marker id="zs-cost-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#15223a"/></marker>
+        <marker id="zs-cost-b" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#087f5b"/></marker>
+      </defs>
+      <!-- CPU zone -->
+      <rect class="zs-zone-cpu" x="0" y="0" width="520" height="452" rx="16"/>
+      <text class="b" x="26" y="42" style="font-size:28px">CPU · schedule(N+1)</text>
+      <text class="s" x="26" y="92">排好的 batch，每行一个 seq_id</text>
+      <g>
+        <rect class="zs-cell" x="26" y="106" width="104" height="76" rx="8"/><text class="zs-id" x="78" y="155">A</text>
+        <rect class="zs-cell" x="146" y="106" width="104" height="76" rx="8"/><text class="zs-id" x="198" y="155">C</text>
+        <rect class="zs-cell" x="266" y="106" width="104" height="76" rx="8"/><text class="zs-id" x="318" y="155">D</text>
+        <rect class="zs-cell fresh" x="386" y="106" width="104" height="76" rx="8"/><text class="zs-id" x="438" y="155">E</text>
+      </g>
+      <text class="zs-q" x="78" y="222">?</text><text class="zs-q" x="198" y="222">?</text><text class="zs-q" x="318" y="222">?</text>
+      <text class="s" x="386" y="218" style="fill:var(--cpu);font-weight:600">新进来的</text>
+      <text class="s" x="26" y="258" style="fill:var(--entry);font-weight:600">该喂哪个 token、长度是几，CPU 不知道</text>
+      <g class="frag" data-f="1">
+        <text class="s" x="26" y="312"><tspan class="m" style="fill:var(--ink);font-weight:600">remap</tspan>：它在上一步 batch 的第几行</text>
+        <rect class="zs-cell" x="26" y="326" width="104" height="64" rx="8"/><text class="zs-rm" x="78" y="369">0</text>
+        <rect class="zs-cell" x="146" y="326" width="104" height="64" rx="8"/><text class="zs-rm" x="198" y="369">2</text>
+        <rect class="zs-cell" x="266" y="326" width="104" height="64" rx="8"/><text class="zs-rm" x="318" y="369">3</text>
+        <rect class="zs-cell fresh" x="386" y="326" width="104" height="64" rx="8"/><text class="zs-rm" x="438" y="369">−1</text>
+        <text class="s m" x="26" y="428">prepare_zos_inputs() · pinned</text>
+      </g>
+      <!-- GPU zone -->
+      <rect class="zs-zone-gpu" x="596" y="0" width="1100" height="452" rx="16"/>
+      <text class="b" x="622" y="42" style="font-size:28px">GPU</text>
+      <text class="s" x="700" y="42">第 N 步的 sampler 输出，留在卡上：<tspan class="m">prev_sampled_token_ids</tspan></text>
+      <g>
+        <rect class="zs-cell" x="640" y="62" width="226" height="84" rx="8"/><text class="zs-id" x="690" y="115">A</text>
+        <rect class="zs-tok" x="740" y="76" width="104" height="56" rx="8"/><text class="zs-tokt" x="792" y="114">天</text>
+        <rect class="zs-cell gone" x="902" y="62" width="226" height="84" rx="8"/><text class="zs-id" x="952" y="115" style="fill:#9aa7b9">B</text>
+        <rect class="zs-tok" x="1002" y="76" width="104" height="56" rx="8" style="opacity:.35"/><text class="zs-tokt" x="1054" y="114">。</text>
+        <rect class="zs-cell" x="1164" y="62" width="226" height="84" rx="8"/><text class="zs-id" x="1214" y="115">C</text>
+        <rect class="zs-tok" x="1264" y="76" width="104" height="56" rx="8"/><text class="zs-tokt" x="1316" y="114">推</text>
+        <rect class="zs-cell" x="1426" y="62" width="226" height="84" rx="8"/><text class="zs-id" x="1476" y="115">D</text>
+        <rect class="zs-tok" x="1526" y="76" width="104" height="56" rx="8"/><text class="zs-tokt" x="1578" y="114">是</text>
+      </g>
+      <text class="s" x="622" y="176">行号 0</text><text class="s" x="1015" y="176" text-anchor="middle">1 · 本步不在 batch 里</text><text class="s" x="1164" y="176">2</text><text class="s" x="1426" y="176">3</text>
+      <g class="frag" data-f="2">
+        <path class="zs-d2d wire flowing" d="M792,134 V296" marker-end="url(#zs-cost-a)"/>
+        <path class="zs-d2d wire flowing" d="M1316,134 C1316,220 1054,210 1054,296" marker-end="url(#zs-cost-a)"/>
+        <path class="zs-d2d wire flowing" d="M1578,134 C1578,220 1316,210 1316,296" marker-end="url(#zs-cost-a)"/>
+        <text class="b zs-lab" x="812" y="236" style="font-size:23px">D2D，不经过 CPU</text>
+        <rect class="zs-cell" x="640" y="304" width="226" height="84" rx="8"/><text class="zs-id" x="690" y="357">A</text>
+        <rect class="zs-tok" x="740" y="318" width="104" height="56" rx="8"/><text class="zs-tokt" x="792" y="356">天</text>
+        <rect class="zs-cell" x="902" y="304" width="226" height="84" rx="8"/><text class="zs-id" x="952" y="357">C</text>
+        <rect class="zs-tok" x="1002" y="318" width="104" height="56" rx="8"/><text class="zs-tokt" x="1054" y="356">推</text>
+        <rect class="zs-cell" x="1164" y="304" width="226" height="84" rx="8"/><text class="zs-id" x="1214" y="357">D</text>
+        <rect class="zs-tok" x="1264" y="318" width="104" height="56" rx="8"/><text class="zs-tokt" x="1316" y="356">是</text>
+        <rect class="zs-cell fresh" x="1426" y="304" width="226" height="84" rx="8"/><text class="zs-id" x="1476" y="357">E</text>
+        <rect class="zs-tok fresh" x="1526" y="318" width="104" height="56" rx="8"/><text class="zs-tokt" x="1578" y="356">你</text>
+        <path class="zs-h2d" d="M490,358 H560 V414 H1578 V396" marker-end="url(#zs-cost-b)"/>
+        <text class="s zs-lab" x="622" y="440" style="fill:var(--cpu);font-weight:600">只有新序列走 CPU：<tspan class="m">fresh_input_ids</tspan>，non_blocking H2D</text>
+        <text class="s zs-lab" x="1652" y="440" text-anchor="end">第 N+1 步的 <tspan class="m">input_ids</tspan> · <tspan class="m">gather_input_ids_zos</tspan></text>
+      </g>
+    </svg>
+    <div class="zs-fix frag" data-f="3">
+      <div class="box flat k-gpu"><b>长度在 GPU 上修</b>CPU 先按在途 <code>nextn+1</code> 个 token 全算上，<code>compute_seqlens_k_zos</code> 再减掉没被接受的</div>
+      <div class="box flat k-cpu"><b>位置多留一截</b><code>runtime_max_model_len</code> 在异步调度下多留 <code>nextn+1</code> 个位置</div>
+      <div class="box flat k-plain"><b>输出晚一步</b><code>step()</code> 交回的是上一步的 token；收尾要多调一次 <code>flush_inflight_reqs()</code></div>
+    </div>
+  </div>
+  <div class="cite">csrc/engine/zos.cpp:142-196 · worker/worker.py:191-245 · prepare_tensor_input_zos.py:235-244 · config.py:11-16 · entrypoints/llm.py:178 · token 为示意</div>
+  <aside class="notes">
+    <p>调度第 N+1 步时，第 N 步采样的 token 还在 GPU 上。CPU 只知道这一步有 A、C、D 和新来的 E，该喂哪个 token，不知道。</p>
+    <p>〔下一步〕CPU 这边关键的一件事：按 seq_id 算出每一行在上一步 batch 里是第几行，这就是 remap，新来的填 −1。</p>
+    <p>〔下一步〕剩下的在 GPU 上完成：一个 kernel 按 remap 把上一步的采样结果直接搬成这一步的 input_ids，不经过 CPU，只有新序列的 token 由 CPU 填好再上传。</p>
+    <p>〔下一步〕长度同理：调度器先按在途 token 全被接受记账，GPU 再用真实接受数减回来。看得见的代价是 step 返回上一步的输出，收尾要多 flush 一次。这一切的前提：发射段不能偷偷同步。</p>
+  </aside>
+</section>
+
+<section class="slide" id="zs-guard">
+  <h2>纪律：发射段里出现 torch 可见的同步，直接报错</h2>
+  <p class="lede">收益很脆弱：发射段里只要有一次隐式同步，重叠就悄悄没了，而且不报错，只是变慢</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 298" width="1696" height="298">
+      <!-- four segments of one step on the CPU -->
+      <rect class="zs-seg" x="8" y="60" width="400" height="150" rx="12"/>
+      <text class="zs-st" x="208" y="112">launch forward(N)</text>
+      <text class="zs-smm" x="208" y="150">.cuda(non_blocking=True)</text>
+      <text class="zs-sm" x="208" y="184">输入异步上卡</text>
+
+      <rect class="zs-seg" x="432" y="60" width="400" height="150" rx="12"/>
+      <text class="zs-st" x="632" y="112">post-process(N−1)</text>
+
+      <rect class="zs-seg" x="856" y="60" width="400" height="150" rx="12"/>
+      <text class="zs-st" x="1056" y="112">launch sample(N)</text>
+      <text class="zs-smm" x="1056" y="150">copy_to_default_device(…)</text>
+      <text class="zs-sm" x="1056" y="184">采样参数异步上卡</text>
+
+      <rect class="zs-seg" x="1280" y="60" width="408" height="150" rx="12"/>
+      <text class="zs-st" x="1484" y="112">pre_sampler_sync</text>
+
+      <!-- fences -->
+      <g class="frag" data-f="1">
+        <rect class="zs-fence" x="0" y="52" width="416" height="166" rx="16"/>
+        <rect class="zs-fencetag" x="68" y="16" width="280" height="44" rx="8"/><text class="zs-fencet" x="208" y="46">forbid_cuda_sync()</text>
+        <rect class="zs-fence" x="848" y="52" width="416" height="166" rx="16"/>
+        <rect class="zs-fencetag" x="916" y="16" width="280" height="44" rx="8"/><text class="zs-fencet" x="1056" y="46">forbid_cuda_sync()</text>
+        <text class="zs-sm zs-red" x="208" y="256">.item() / 阻塞拷贝 / synchronize()</text>
+        <text class="zs-sm zs-red" x="208" y="288">→ RuntimeError</text>
+        <text class="zs-sm zs-red" x="1056" y="256">同样的栅栏：只许发射，不许等</text>
+      </g>
+      <!-- the one gate -->
+      <g class="frag" data-f="2">
+        <rect class="zs-gate" x="452" y="130" width="360" height="62" rx="8"/>
+        <text class="zs-smm" x="632" y="170" style="fill:var(--ink);font-weight:600">sample_end_evt.synchronize()</text>
+        <text class="zs-sm zs-ok" x="632" y="256">固定的等待点，用的是 Event</text>
+        <text class="zs-sm" x="632" y="288">torch 的同步检查管不到它</text>
+      </g>
+      <!-- deferred release -->
+      <g class="frag" data-f="3">
+        <rect class="zs-gate" x="1300" y="130" width="368" height="62" rx="8"/>
+        <text class="zs-smm" x="1484" y="170" style="fill:var(--ink);font-weight:600">DeferredRelease.release()</text>
+        <text class="zs-sm zs-ok" x="1484" y="256">上一轮的对象，现在才还回池子</text>
+        <text class="zs-sm" x="1484" y="288">晚一轮释放，躲在 GPU 的计算时间里</text>
+      </g>
+    </svg>
+    <div class="zs-low">
+      <div class="frag" data-f="4">
+<pre class="code"><span class="kw">with</span> <span class="fn">forbid_cuda_sync</span>(), pytest.<span class="fn">raises</span>(RuntimeError, match=<span class="st">"synchroniz"</span>):
+    x.<span class="fn">sum</span>().<span class="fn">item</span>()</pre>
+        <div class="code-cap">tests/test_cuda_sync_guards.py:178-179</div>
+        <p class="zs-note">守卫的实现是把 torch 的 sync debug mode 切到 <code>"error"</code>。调试时想在 forward 里打印张量，用 <code>DEEPINFER_DISABLE_SYNC_GUARD=1</code> 关掉。</p>
+      </div>
+      <div class="zs-def frag" data-f="5">
+        <h3>异步调度默认开在哪</h3>
+        <div class="r"><b>NORMAL</b><span class="on">开</span><span>prefill + decode</span></div>
+        <div class="r"><b>COMPLETION</b><span class="on">开</span><span>只做 decode</span></div>
+        <div class="r"><b>PROMPT</b><span class="off">关</span><span>只做 prefill，prefill 步本来就当场后处理</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="cite">deepinfer/utils.py:119-132 · model_runner.py:198, 321-325, 356-360 · llm_engine.py:67-71, 830-831 · engine_type.py:15-17 · prepare_sample.cpp:24</div>
+  <aside class="notes">
+    <p>异步调度的收益很脆弱：发射段里只要有一行触发了同步，比如对张量调一次 item，CPU 就被拖着等 GPU，而且不报错，只是变慢。</p>
+    <p>〔下一步〕所以两个发射段各围一道栅栏，里面出现 torch 能看见的同步就抛异常，输入上卡也走非阻塞拷贝。</p>
+    <p>〔下一步〕每步固定的合法等待是后处理开头那个 event，它恰好不归 torch 的同步检查管。〔下一步〕连归还对象都排了时间：这一步用过的对象，下一步的这个位置才还回池子。</p>
+    <p>〔下一步〕这条规矩有测试守着。〔下一步〕默认值：混合引擎和纯 decode 引擎开，纯 prefill 引擎关。CPU 这边讲完了，下一节看 GPU 上跑的模型本身。</p>
+  </aside>
+</section>

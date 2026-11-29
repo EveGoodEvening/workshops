@@ -1,0 +1,500 @@
+<style>
+/* ---------- shared ---------- */
+#sp-fused svg text.c, #sp-rng svg text.c, #sp-invariant svg text.c, #sp-so-draft svg text.c { text-anchor: middle; }
+#sp-fused svg text.e, #sp-rng svg text.e, #sp-so-draft svg text.e { text-anchor: end; }
+#sp-fused .ah, #sp-rng .ah, #sp-invariant .ah, #sp-so-draft .ah { fill: var(--ink-2); }
+
+/* ---------- sp-fused ---------- */
+#sp-fused .lrow { fill: var(--gpu-bg); stroke: #9aa7b9; stroke-width: 2; }
+#sp-fused .lrow.hot { fill: var(--decode-bg); stroke: var(--decode); stroke-width: 3; }
+#sp-fused .stage { fill: var(--surface); stroke: var(--gpu); stroke-width: 2.5; }
+#sp-fused .bar0 { fill: #c3ccd8; }
+#sp-fused .bar1 { fill: var(--gpu); }
+#sp-fused .gone { stroke: #9aa7b9; stroke-width: 3; }
+#sp-fused .thr { stroke: var(--entry); stroke-width: 3; stroke-dasharray: 9 6; }
+#sp-fused .seg { fill: var(--gpu-bg); stroke: var(--gpu); stroke-width: 2; }
+#sp-fused .seg.hit { fill: var(--decode); stroke: var(--decode); }
+#sp-fused .brk { stroke: var(--ink-2); stroke-width: 3; fill: none; }
+#sp-fused .ln { font-family: var(--mono); font-size: 25px; font-weight: 600; }
+#sp-fused .st { font-size: 25px; font-weight: 600; }
+#sp-fused .red { fill: var(--entry); font-weight: 600; }
+#sp-fused .org { fill: var(--decode); font-weight: 700; }
+#sp-fused .out { fill: var(--cpu-bg); stroke: var(--cpu); stroke-width: 2.5; }
+#sp-fused .fresh { fill: var(--decode-bg); stroke: var(--decode); stroke-width: 2.5; }
+#sp-fused .verify { fill: var(--surface); stroke: var(--decode); stroke-width: 2.5; stroke-dasharray: 9 6; }
+
+/* ---------- sp-rng ---------- */
+#sp-rng .r0 { fill: var(--surface); stroke: #9aa7b9; stroke-width: 2; }
+#sp-rng .rx { fill: var(--decode-bg); stroke: var(--decode); stroke-width: 3; }
+#sp-rng .core { fill: var(--gpu); stroke: var(--gpu); }
+#sp-rng .coret { fill: #fff; font-family: var(--mono); font-size: 36px; font-weight: 600; }
+#sp-rng .cores { fill: #c5d0e2; font-size: 22px; }
+#sp-rng .corer { fill: #ffb86b; font-size: 26px; font-weight: 700; }
+#sp-rng .fld { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2.5; }
+#sp-rng .fld.u { fill: var(--entry-bg); stroke: var(--entry); }
+#sp-rng .fld.d { fill: var(--decode-bg); stroke: var(--decode); }
+#sp-rng .fv { font-family: var(--mono); font-size: 26px; font-weight: 600; }
+#sp-rng .eq { font-family: var(--mono); font-size: 32px; font-weight: 700; }
+#sp-rng .fact { fill: var(--surface); stroke: var(--gpu); stroke-width: 2.5; }
+#sp-rng .ft { font-size: 25px; font-weight: 600; }
+
+/* ---------- sp-invariant ---------- */
+#sp-invariant .grid { display: grid; grid-template-columns: 1000px 1fr; gap: 50px; align-items: center; }
+#sp-invariant .sw { fill: var(--ink); }
+#sp-invariant .swt { fill: #fff; font-family: var(--mono); font-size: 22px; font-weight: 600; }
+#sp-invariant .lib { fill: var(--gpu-bg); stroke: var(--gpu); stroke-width: 2.5; }
+#sp-invariant .lib.free { fill: transparent; stroke-dasharray: 9 6; }
+#sp-invariant .lt { font-size: 26px; font-weight: 600; }
+#sp-invariant .ls { font-family: var(--mono); font-size: 20px; fill: var(--ink-2); }
+#sp-invariant .rc { display: flex; flex-direction: column; gap: 8px; }
+#sp-invariant .rc .box { padding: 12px 20px; font-size: 24px; line-height: 1.35; }
+#sp-invariant .rc .box code { background: transparent; padding: 0; font-size: 22px; font-weight: 600; }
+#sp-invariant .rc .plus { text-align: center; font-family: var(--mono); font-size: 30px; line-height: 1; font-weight: 700; color: var(--ink-2); }
+#sp-invariant .rc .callout { font-size: 25px; padding: 14px 20px; margin-top: 4px; }
+#sp-invariant .test { margin-top: 22px; display: grid; grid-template-columns: auto 70px auto 1fr; gap: 22px; align-items: center; }
+#sp-invariant .dots { display: grid; grid-template-columns: repeat(16, 13px); gap: 3px; padding: 10px; border: 2.5px solid var(--gpu); border-radius: 10px; background: var(--gpu-bg); width: max-content; }
+#sp-invariant .dots i { width: 13px; height: 13px; background: var(--decode); border-radius: 2px; }
+#sp-invariant .dots.one { background: transparent; border-style: dashed; }
+#sp-invariant .dots.one i { outline: 2px solid var(--gpu); outline-offset: 0; }
+#sp-invariant .eqq { margin-bottom: 30px; font-family: var(--mono); font-size: 54px; font-weight: 700; text-align: center; color: var(--cpu); }
+#sp-invariant .tt { font-size: 25px; line-height: 1.4; }
+#sp-invariant .cap { font-size: 20px; color: var(--muted); text-align: center; margin-top: 6px; line-height: 1.2; }
+
+/* ---------- sp-so ---------- */
+#sp-so .zh { font-size: 26px; font-weight: 600; color: var(--ink-2); margin: 0 0 12px; }
+#sp-so .flow .node { padding: 14px 18px; font-size: 23px; }
+#sp-so .flow .node b { font-size: 25px; font-family: var(--mono); }
+#sp-so .flow .arr { flex-basis: 40px; }
+#sp-so .lanes { margin-bottom: 22px; }
+#sp-so .lanes .lane { grid-template-columns: 110px 1fr; }
+#sp-so .track { height: 62px; }
+#sp-so .callout { font-size: 25px; padding: 14px 24px; }
+
+/* ---------- sp-so-draft ---------- */
+#sp-so-draft .tg { fill: var(--decode); stroke: var(--decode); stroke-width: 2.5; }
+#sp-so-draft .td { fill: var(--surface); stroke: var(--decode); stroke-width: 2.5; stroke-dasharray: 8 5; }
+#sp-so-draft .tr { fill: var(--entry-bg); stroke: var(--entry); stroke-width: 2.5; stroke-dasharray: 8 5; }
+#sp-so-draft .tt { font-family: var(--mono); font-size: 23px; font-weight: 600; text-anchor: middle; }
+#sp-so-draft .tt.w { fill: #fff; }
+#sp-so-draft .tt.r { fill: var(--entry); }
+#sp-so-draft .ml { font-family: var(--mono); font-size: 22px; font-weight: 600; }
+#sp-so-draft .ml.off { fill: #9aa7b9; }
+#sp-so-draft .b0 { fill: var(--surface); stroke: #b4bfcd; stroke-width: 1.5; }
+#sp-so-draft .b1 { fill: var(--cpu); stroke: var(--cpu); stroke-width: 1.5; }
+#sp-so-draft .bx { fill: var(--entry-bg); stroke: var(--entry); stroke-width: 3; }
+#sp-so-draft .nomask { fill: none; stroke: #b4bfcd; stroke-width: 2; stroke-dasharray: 8 6; }
+#sp-so-draft .lr { fill: var(--gpu-bg); stroke: var(--gpu); stroke-width: 2.5; }
+#sp-so-draft .lr.bad { fill: var(--entry-bg); stroke: var(--entry); }
+#sp-so-draft .lr.void { fill: none; stroke: #9aa7b9; stroke-dasharray: 9 6; }
+#sp-so-draft .red { fill: var(--entry); font-weight: 600; }
+#sp-so-draft .grn { fill: var(--cpu); font-weight: 600; }
+#sp-so-draft .rb { fill: none; stroke: var(--cpu); stroke-width: 4; }
+#sp-so-draft .hd { font-size: 23px; font-weight: 600; fill: var(--ink-2); }
+#sp-so-draft .note { font-size: 25px; }
+</style>
+
+<section class="slide divider" id="sp-open" data-sec="采样">
+  <div class="sec-no">09</div>
+  <h2>采样、确定性与结构化输出</h2>
+  <p class="lede">logits 出来之后的最后一公里：<br>怎么采得快，怎么让同一个请求每次采得一样，怎么只采出合法的 JSON。</p>
+  <aside class="notes">
+    <p>草稿和验证讲完了，可每个 token 到底是怎么从 logits 里采出来的？这一节看三件事：采样本身怎么做成一个 kernel，结果为什么能做到可复现，以及结构化输出是怎么插进来的。</p>
+  </aside>
+</section>
+
+<section class="slide" id="sp-fused">
+  <h2>采样被融进一个按行执行的 GPU kernel</h2>
+  <p class="lede"><code>fused_sample</code>：temperature、top-p / top-k、log-softmax、采样、草稿验证，两次 launch 做完</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 630" width="1696" height="630">
+      <defs>
+        <marker id="spf-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path class="ah" d="M0 0 12 6 0 12z"/></marker>
+        <marker id="spf-s" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="6" markerHeight="6" orient="auto"><path class="ah" d="M0 0 12 6 0 12z"/></marker>
+      </defs>
+
+      <!-- logits matrix -->
+      <text class="ln" x="0" y="74">logits</text>
+      <text class="s m" x="96" y="74">[total_q, vocab]</text>
+      <rect class="lrow" x="0" y="96" width="250" height="32" rx="5"/>
+      <rect class="lrow" x="0" y="140" width="250" height="32" rx="5"/>
+      <rect class="lrow hot" x="0" y="184" width="250" height="32" rx="5"/>
+      <rect class="lrow" x="0" y="228" width="250" height="32" rx="5"/>
+      <rect class="lrow" x="0" y="272" width="250" height="32" rx="5"/>
+      <rect class="lrow" x="0" y="316" width="250" height="32" rx="5"/>
+      <text class="st" x="0" y="392">一行 logits = 一个 block</text>
+      <text class="s" x="0" y="424">256 个线程，行与行互不相干</text>
+      <path class="wire" d="M256 200 H320" marker-end="url(#spf-a)"/>
+
+      <!-- launch 1 -->
+      <g class="frag" data-f="1">
+        <path class="brk" d="M330 92 V78 H610 V92"/>
+        <text class="ln c" x="470" y="62">launch 1</text>
+        <rect class="stage" x="330" y="104" width="280" height="296" rx="14"/>
+        <text class="st c" x="470" y="146">log-sum-exp</text>
+        <g transform="translate(338 0)">
+          <rect class="bar0" x="0" y="282" width="16" height="33"/><rect class="bar0" x="22" y="228" width="16" height="87"/>
+          <rect class="bar0" x="44" y="266" width="16" height="49"/><rect class="bar1" x="66" y="195" width="16" height="120"/>
+          <rect class="bar0" x="88" y="250" width="16" height="65"/><rect class="bar0" x="110" y="288" width="16" height="27"/>
+          <rect class="bar0" x="132" y="211" width="16" height="104"/><rect class="bar0" x="154" y="271" width="16" height="44"/>
+          <rect class="bar0" x="176" y="239" width="16" height="76"/><rect class="bar0" x="198" y="293" width="16" height="22"/>
+          <rect class="bar0" x="220" y="255" width="16" height="60"/><rect class="bar0" x="242" y="277" width="16" height="38"/>
+          <path class="thr" d="M0 193 H264"/>
+          <text class="s red" x="96" y="184">max</text>
+        </g>
+        <text class="s m c" x="470" y="352">max 和</text>
+        <text class="s m c" x="470" y="380">Σ exp((x − max) / T)</text>
+      </g>
+
+      <!-- launch 2 -->
+      <g class="frag" data-f="2">
+        <path class="wire" d="M612 252 H660" marker-end="url(#spf-a)"/>
+        <text class="s m c" x="640" y="236">PDL</text>
+        <path class="brk" d="M670 92 V78 H1696 V92"/>
+        <text class="ln c" x="1183" y="62">launch 2</text>
+
+        <rect class="stage" x="670" y="104" width="300" height="296" rx="14"/>
+        <text class="st c" x="820" y="146">radix select 找阈值</text>
+        <g transform="translate(688 0)">
+          <rect class="bar0" x="0" y="282" width="16" height="33"/><rect class="bar1" x="22" y="228" width="16" height="87"/>
+          <rect class="bar0" x="44" y="266" width="16" height="49"/><rect class="bar1" x="66" y="195" width="16" height="120"/>
+          <rect class="bar1" x="88" y="250" width="16" height="65"/><rect class="bar0" x="110" y="288" width="16" height="27"/>
+          <rect class="bar1" x="132" y="211" width="16" height="104"/><rect class="bar0" x="154" y="271" width="16" height="44"/>
+          <rect class="bar1" x="176" y="239" width="16" height="76"/><rect class="bar0" x="198" y="293" width="16" height="22"/>
+          <rect class="bar0" x="220" y="255" width="16" height="60"/><rect class="bar0" x="242" y="277" width="16" height="38"/>
+          <path class="thr" d="M0 252 H264"/>
+          <text class="s red e" x="264" y="242">阈值</text>
+        </g>
+        <text class="s m c" x="820" y="352">3 轮 × 11 bit，不排序</text>
+        <text class="s m c" x="820" y="380">top-p 和 top-k 同一趟</text>
+        <path class="wire" d="M972 252 H1000" marker-end="url(#spf-s)"/>
+
+        <rect class="stage" x="1004" y="104" width="300" height="296" rx="14"/>
+        <text class="st c" x="1154" y="146">log-softmax</text>
+        <g transform="translate(1022 0)">
+          <path class="gone" d="M0 315h16M44 315h16M110 315h16M154 315h16M198 315h16M220 315h16M242 315h16"/>
+          <rect class="bar1" x="22" y="210" width="16" height="105"/>
+          <rect class="bar1" x="66" y="171" width="16" height="144"/>
+          <rect class="bar1" x="88" y="237" width="16" height="78"/>
+          <rect class="bar1" x="132" y="190" width="16" height="125"/>
+          <rect class="bar1" x="176" y="224" width="16" height="91"/>
+        </g>
+        <text class="s m c" x="1154" y="352">被裁掉的写 −inf</text>
+        <text class="s m c" x="1154" y="380">重新归一，写出 logprobs</text>
+        <path class="wire" d="M1306 252 H1334" marker-end="url(#spf-s)"/>
+
+        <rect class="stage" x="1338" y="104" width="358" height="296" rx="14"/>
+        <text class="st c" x="1517" y="146">两级定点 CDF 采样</text>
+        <rect class="seg" x="1373" y="232" width="56" height="44"/>
+        <rect class="seg" x="1429" y="232" width="76" height="44"/>
+        <rect class="seg hit" x="1505" y="232" width="42" height="44"/>
+        <rect class="seg" x="1547" y="232" width="66" height="44"/>
+        <rect class="seg" x="1613" y="232" width="48" height="44"/>
+        <path class="ah" d="M1526 228 l-10 -18 h20z"/>
+        <text class="m b c" x="1526" y="200">r</text>
+        <text class="s m c" x="1517" y="352">floor(p · 2<tspan dy="-8" font-size="15">31</tspan><tspan dy="8">) 累加成 CDF</tspan></text>
+        <text class="s m c" x="1517" y="380">先定 lane（2048 条），再定列</text>
+      </g>
+
+      <!-- row kinds + outputs -->
+      <g class="frag" data-f="3">
+        <path class="wire" d="M1517 402 V432 H400 V462" marker-end="url(#spf-a)"/>
+        <path class="wire" d="M860 432 V462" marker-end="url(#spf-a)"/>
+        <rect class="fresh" x="0" y="470" width="520" height="150" rx="14"/>
+        <text class="st" x="24" y="514">fresh 行</text>
+        <text class="s" x="24" y="552">每个请求的最后一行：</text>
+        <text class="s" x="24" y="584">按 CDF 直接采一个新 token</text>
+        <rect class="verify" x="550" y="470" width="620" height="150" rx="14"/>
+        <text class="st" x="574" y="514">验证行（对着一个草稿 token）</text>
+        <text class="s m" x="574" y="552">U &lt; min(1, p / q) → 接受草稿</text>
+        <text class="s m" x="574" y="584">否则从 max(p − α·q, 0) 重采</text>
+        <path class="wire" d="M1172 545 H1232" marker-end="url(#spf-a)"/>
+        <rect class="out" x="1240" y="470" width="456" height="150" rx="14"/>
+        <text class="st" x="1264" y="514">结果回 CPU</text>
+        <text class="s m" x="1264" y="552">token · logprobs</text>
+        <text class="s m" x="1264" y="584">non_blocking=True</text>
+      </g>
+    </svg>
+  </div>
+  <div class="cite">deepinfer/model_executor/layers/tilelang_ops/cuda/fused_sample.py:177, :222</div>
+  <aside class="notes">
+    <p>上一节一直在说"采样""验证"，实际上它们是同一个 kernel，叫 <code>fused_sample</code>。它的组织方式很简单：logits 矩阵有多少行，就开多少个 block，每个 block 256 个线程只管自己这一行。记住"按行"这两个字，后面的确定性全靠它。</p>
+    <p>〔下一步〕第一次 launch 只做一件事：扫一遍这一行，求最大值和带温度的指数和。〔下一步〕第二次 launch 干剩下的活。top-p 和 top-k 不排序，而是把 logit 的 32 位拆成三段做 radix select，直接定位阈值；裁掉的写负无穷，剩下的重新归一化写成 logprobs；最后把概率变成定点整数累加成 CDF，抽一个随机数落在哪段就是哪个 token。两次 launch 之间靠 PDL 衔接，后一个不用等前一个彻底结束就能起跑。</p>
+    <p>〔下一步〕同一个 kernel 里，普通行直接采样，草稿的验证行多做一步接受判定；重采时 q 前面的 α 是 exp(−5e-5)，略小于一，保证总能采出东西。结果全部非阻塞拷回 CPU，不破坏异步调度。那随机数 r 是哪来的？看下一页。</p>
+  </aside>
+</section>
+
+<section class="slide" id="sp-rng">
+  <h2>随机数没有全局状态，所以结果与 batch 无关</h2>
+  <p class="lede">同一个请求 X，换一批邻居、换一个行号，采到的 token 一样</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 650" width="1696" height="650">
+      <defs>
+        <marker id="spr-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path class="ah" d="M0 0 12 6 0 12z"/></marker>
+      </defs>
+      <!-- batch A -->
+      <text class="b" x="0" y="82">batch A</text><text class="s" x="104" y="82">2 行</text>
+      <rect class="rx" x="0" y="100" width="260" height="44" rx="6"/><text class="b c" x="130" y="131">请求 X</text>
+      <rect class="r0" x="0" y="152" width="260" height="44" rx="6"/><text class="s c" x="130" y="182">请求 Y</text>
+      <!-- batch B -->
+      <text class="b" x="1436" y="24">batch B</text><text class="s" x="1540" y="24">5 行</text>
+      <rect class="r0" x="1436" y="44" width="260" height="44" rx="6"/><text class="s c" x="1566" y="74">请求 P</text>
+      <rect class="r0" x="1436" y="96" width="260" height="44" rx="6"/><text class="s c" x="1566" y="126">请求 Q</text>
+      <rect class="r0" x="1436" y="148" width="260" height="44" rx="6"/><text class="s c" x="1566" y="178">请求 R</text>
+      <rect class="rx" x="1436" y="200" width="260" height="44" rx="6"/><text class="b c" x="1566" y="231">请求 X</text>
+      <rect class="r0" x="1436" y="252" width="260" height="44" rx="6"/><text class="s c" x="1566" y="282">请求 S</text>
+
+      <!-- core -->
+      <g class="frag" data-f="1">
+        <path class="wire" d="M266 122 H548" marker-end="url(#spr-a)"/>
+        <text class="s m c" x="407" y="84">seq_seed</text>
+        <text class="s m c" x="407" y="110">sample_position</text>
+        <path class="wire" d="M1430 222 H1148" marker-end="url(#spr-a)"/>
+        <text class="s m c" x="1289" y="184">seq_seed</text>
+        <text class="s m c" x="1289" y="210">sample_position</text>
+        <rect class="core" x="560" y="70" width="576" height="200" rx="16"/>
+        <text class="coret c" x="848" y="128">rng_init(seed, seq)</text>
+        <text class="cores c" x="848" y="172">每次抽数都现场播种，step 之间不留状态</text>
+        <text class="corer c" x="848" y="232">同一把钥匙 → 同一个 r → 同一个 token</text>
+      </g>
+
+      <!-- key anatomy -->
+      <g class="frag" data-f="2">
+        <text class="eq" x="0" y="364">seed =</text>
+        <rect class="fld u" x="150" y="322" width="330" height="62" rx="10"/><text class="fv c" x="315" y="362">seq_seed</text>
+        <text class="eq c" x="512" y="364">+</text>
+        <rect class="fld" x="545" y="322" width="150" height="62" rx="10"/><text class="fv c" x="620" y="362">0</text>
+        <text class="s c" x="728" y="360">或</text>
+        <rect class="fld d" x="760" y="322" width="260" height="62" rx="10"/><text class="fv c" x="890" y="362">1000000007</text>
+        <text class="s c" x="315" y="412">SamplingParams 里给，uint64</text>
+        <text class="s c" x="620" y="412">主模型采样</text>
+        <text class="s c" x="890" y="412">DFlash 起草，另开一条流</text>
+        <text class="s" x="1080" y="346">seq_seed 不给时，</text>
+        <text class="s" x="1080" y="374">SamplingParams 构造时取随机 64 bit</text>
+
+        <text class="eq" x="0" y="486">seq  =</text>
+        <rect class="fld" x="150" y="444" width="330" height="62" rx="10"/><text class="fv c" x="315" y="484">sample_position</text>
+        <text class="eq c" x="545" y="486">× 3 +</text>
+        <rect class="fld" x="620" y="444" width="200" height="62" rx="10"/><text class="fv c" x="720" y="484">0</text>
+        <rect class="fld" x="840" y="444" width="200" height="62" rx="10"/><text class="fv c" x="940" y="484">1</text>
+        <rect class="fld" x="1060" y="444" width="200" height="62" rx="10"/><text class="fv c" x="1160" y="484">2</text>
+        <text class="s c" x="315" y="534">序列位置 + local_step × 10000019</text>
+        <text class="s c" x="720" y="534">fresh 采样</text>
+        <text class="s c" x="940" y="534">拒绝后重采</text>
+        <text class="s c" x="1160" y="534">accept 判定</text>
+        <text class="s" x="1300" y="482">同一位置三件事，</text>
+        <text class="s" x="1300" y="510">各用各的随机数</text>
+      </g>
+
+      <!-- two more facts -->
+      <g class="frag" data-f="3">
+        <rect class="fact" x="0" y="562" width="820" height="88" rx="12"/>
+        <text class="ft" x="24" y="600">概率先变成 uint32 整数再累加</text>
+        <text class="s" x="24" y="632">floor(p · 2³¹)：256 个线程怎么分头加，和都一样</text>
+        <rect class="fact" x="876" y="562" width="820" height="88" rx="12"/>
+        <text class="ft" x="900" y="600">阈值上的平局按 token 下标裁</text>
+        <text class="s" x="900" y="632">logit 相等时保留下标靠前的，+0 和 −0 算同一个值</text>
+      </g>
+    </svg>
+  </div>
+  <div class="cite">…/tilelang_ops/cuda/random_sampling.py:113 · cuda/fused_sample.py:227, :392, :450 · tilelang_ops/fused_sample.py:15</div>
+  <aside class="notes">
+    <p>先看一个现象。请求 X 在 batch A 里排第一行，旁边只有一个 Y；到了 batch B，它排第四行，周围换了四个邻居。如果用常见的做法，整个 batch 共用一个随机数发生器，那 X 拿到第几个随机数取决于它排在哪，结果就变了。</p>
+    <p>〔下一步〕这里的做法是根本不保存发生器状态。每抽一次随机数，都用一把钥匙现场播种，钥匙只由这一行自己带来的两样东西决定：请求的 <code>seq_seed</code> 和这一行的采样位置。钥匙一样，随机数就一样。</p>
+    <p>〔下一步〕拆开看钥匙：seed 是用户给的种子，草稿模块加一个大常数另开一条流；seq 是采样位置（序列位置加上这一行在本步里的偏移）乘三再加零、一、二，分别给新采样、拒绝后重采和接受判定，三件事互不抢随机数。〔下一步〕另外两处细节也是为了逐位可复现：概率转成整数再求和，整数加法不怕换顺序；平局按下标裁。不过这只保证"logits 一样则 token 一样"，logits 本身呢？</p>
+  </aside>
+</section>
+
+<section class="slide" id="sp-invariant">
+  <h2>batch-invariant 是一个贯穿全栈的开关</h2>
+  <div class="body">
+    <div class="grid">
+      <svg viewBox="0 0 1000 520" width="1000" height="520">
+        <rect class="sw" x="0" y="150" width="262" height="100" rx="14"/>
+        <text class="swt c" x="131" y="192">DEEPINFER_</text>
+        <text class="swt c" x="131" y="224">BATCH_INVARIANT=1</text>
+        <g class="frag" data-f="1">
+          <path class="wire" d="M262 200 C300 200 300 42 340 42"/>
+          <path class="wire" d="M262 200 C300 200 300 142 340 142"/>
+          <path class="wire" d="M262 200 C300 200 300 242 340 242"/>
+          <path class="wire" d="M262 200 C300 200 300 342 340 342"/>
+          <rect class="lib" x="340" y="0" width="660" height="84" rx="12"/>
+          <text class="lt" x="362" y="36">DeepGEMM · TileKernels</text>
+          <text class="ls" x="362" y="68">use_deterministic_algorithms(True)</text>
+          <rect class="lib" x="340" y="100" width="660" height="84" rx="12"/>
+          <text class="lt" x="362" y="136">FlashMLA</text>
+          <text class="ls" x="362" y="168">flash_mla_with_kvcache(enable_batch_invariant=True)</text>
+          <rect class="lib" x="340" y="200" width="660" height="84" rx="12"/>
+          <text class="lt" x="362" y="236">attention kernel 的选择</text>
+          <text class="ls" x="362" y="268">PROMPT 引擎不再因为是 prefill 就走融合 kernel</text>
+          <rect class="lib" x="340" y="300" width="660" height="84" rx="12"/>
+          <text class="lt" x="362" y="336">DeepEP</text>
+          <text class="ls" x="362" y="368">allow_multiple_reduction=False（开着 expert 重排时）</text>
+          <rect class="lib free" x="340" y="420" width="660" height="84" rx="12"/>
+          <text class="lt" x="362" y="456">Sampler</text>
+          <text class="ls" x="362" y="488">没有这个开关：kernel 本来就按行独立</text>
+          <text class="s" x="0" y="296">logits 不再随</text>
+          <text class="s" x="0" y="324">batch 组成变化</text>
+          <text class="s" x="0" y="372">默认关；NPU 上</text>
+          <text class="s" x="0" y="400">直接 assert 禁用</text>
+        </g>
+      </svg>
+      <div class="rc frag" data-f="2">
+        <div class="box k-gpu"><code>DEEPINFER_BATCH_INVARIANT=1</code><br>logits 不看邻居</div>
+        <div class="plus">+</div>
+        <div class="box k-decode"><code>DEEPINFER_ENABLE_MTP_VARLEN=0</code><br>关掉按置信度分配验证长度</div>
+        <div class="plus">+</div>
+        <div class="box k-entry"><code>SamplingParams(seq_seed=…)</code><br>传固定种子，不用默认的随机值</div>
+        <div class="plus">=</div>
+        <div class="callout dark">确定性采样：相同的输入 token 和采样参数，得到相同的输出（仅 NVIDIA）</div>
+      </div>
+    </div>
+    <div class="test frag" data-f="3">
+      <div><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cap">64 条一批跑</div></div>
+      <div class="eqq">==</div>
+      <div><div class="dots one"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cap">逐条单独重放</div></div>
+      <div class="tt"><b>测试怎么证明：</b>64 条 prompt 一批跑完，再逐条单独重放同样的 token；token、logprobs、top-5 用 <code>==</code> 比，不留容差。</div>
+    </div>
+  </div>
+  <div class="cite">deepinfer/worker/runtime_config.py:67 · README.md:27-28 · tests/models/test_batch_invariant.py:99</div>
+  <aside class="notes">
+    <p>刚才说采样 kernel 天生按行独立，但它吃进去的 logits 不一定。同一个请求和不同的邻居拼在一起，上游 GEMM、attention、expert 通信这几个库默认并不保证算出逐位相同的结果。所以需要一个开关把整条链收紧。</p>
+    <p>〔下一步〕<code>DEEPINFER_BATCH_INVARIANT=1</code> 在仓库里一共四处生效：DeepGEMM 和 TileKernels 换成确定性算法，FlashMLA 打开自己的 batch-invariant 模式，prefill 引擎不再单独挑融合的 attention kernel，DeepEP 关掉多重归约。各个库内部具体换了什么，这个仓库看不到；能看到的是它有代价，eval 脚本的帮助里直接写着 slower，所以默认是关的。</p>
+    <p>〔下一步〕要做到 README 说的确定性采样，还得再加两样：关掉变长验证，再传一个固定的 <code>seq_seed</code>。〔下一步〕证明方法很朴素：64 条一起跑，再一条一条重放，输出必须完全相等。下面换个话题，看采样前还能插进什么。</p>
+  </aside>
+</section>
+
+<section class="slide" id="sp-so">
+  <h2>结构化输出：编译在场外，mask 在采样前</h2>
+  <div class="body">
+    <p class="zh">入队之前，只做一次：语法没编完，请求不进调度器</p>
+    <div class="flow">
+      <div class="node k-entry"><b>so_args</b>schema_type：<br>json · regex · ebnf</div>
+      <div class="arr"></div>
+      <div class="node k-cpu"><b>submit()</b>记进 _pending，<br>先不入队</div>
+      <div class="arr"></div>
+      <div class="node k-cpu"><b>xgrammar 编译</b>线程池：默认 4 个<br>绑核线程，超时 20 s</div>
+      <div class="arr"></div>
+      <div class="node k-cpu"><b>pump()</b>每一步轮询一次，<br>不阻塞</div>
+      <div class="arr"></div>
+      <div class="node k-cpu"><b>add_sequence</b>挂上 so_matcher，<br>进调度器</div>
+    </div>
+    <div class="frag" data-f="1" style="margin-top:34px">
+      <p class="zh">之后每一步：CPU 算 mask 的时候，GPU 还在算 logits</p>
+      <div class="lanes" style="--units:12">
+        <div class="lane"><span class="lane-name">CPU</span><div class="track">
+          <i class="bar k-cpu" style="--s:0;--w:3.2">accept_token(上一步的 token)</i>
+          <i class="bar k-cpu" style="--s:3.2;--w:3.2">fill_vocab_mask，最多 6 张</i>
+        </div></div>
+        <div class="lane"><span class="lane-name">拷贝流</span><div class="track">
+          <i class="bar k-cpu" style="--s:6.4;--w:2">H2D non_blocking</i>
+        </div></div>
+        <div class="lane"><span class="lane-name">GPU</span><div class="track">
+          <i class="bar k-gpu" style="--s:0;--w:8.4">forward 收尾 → gather → get_logits</i>
+          <i class="bar k-gpu solid" style="--s:8.4;--w:2.1">非法 logit 写 −inf</i>
+          <i class="bar k-gpu" style="--s:10.5;--w:1.5">fused_sample</i>
+        </div></div>
+      </div>
+    </div>
+    <div class="callout k-entry frag" data-f="2">编译失败、超时、matcher 出错都不抛异常：只把这一个请求标成 <code>FINISHED_SO_FAILED</code>，同批的其他请求照常跑。</div>
+  </div>
+  <div class="cite">deepinfer/structure_output/so_matcher_builder.py:109 · engine/llm_engine.py:628 · model_executor/layers/sampler.py:135</div>
+  <aside class="notes">
+    <p>结构化输出就是让模型只能吐出符合某个 regex、JSON schema 或者 EBNF 语法的内容。难点不在约束本身，而在别让它拖慢别人。</p>
+    <p>先看上面这条链。用户在 <code>SamplingParams</code> 里带上 <code>so_args</code>，引擎把请求交给一个线程池去用 xgrammar 编译语法，线程绑在这张卡闲置的几个核上。编译期间请求根本不在调度器里，引擎照常一步一步跑别的请求，每步顺手 <code>pump</code> 一下，编好了才入队。</p>
+    <p>〔下一步〕入队以后每一步采样前要出 mask。注意时间关系：sampler 一进来、logits 还没算，就先在 CPU 上把上一步接受的 token 喂给 matcher，填好 bitmask，走一条单独的 CUDA stream 拷上去；GPU 主流算完 logits 等一个 event，再用一个小 kernel 把非法 token 写成负无穷，然后才是刚才的 <code>fused_sample</code>。〔下一步〕出错的处理也值得学：失败是数据，不是异常。那草稿 token 怎么办？下一页。</p>
+  </aside>
+</section>
+
+<section class="slide" id="sp-so-draft">
+  <h2>草稿也要守语法：试走一遍，每个位置一张 mask，再回滚</h2>
+  <div class="body">
+    <svg viewBox="0 0 1696 640" width="1696" height="640">
+      <defs>
+        <marker id="spd-a" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="9" markerHeight="9" orient="auto"><path class="ah" d="M0 0 12 6 0 12z"/></marker>
+        <marker id="spd-g" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 12 6 0 12z" fill="#087f5b"/></marker>
+      </defs>
+      <text class="hd" x="150" y="24">CPU：matcher 试走到哪</text>
+      <text class="hd" x="470" y="24">这个位置的 bitmask，1 bit 一个 token</text>
+
+      <text class="ml" x="0" y="87">mask[0]</text>
+      <text class="ml" x="0" y="159">mask[1]</text>
+      <text class="ml" x="0" y="231">mask[2]</text>
+      <text class="ml off" x="0" y="303">mask[3]</text>
+      <text class="ml off" x="0" y="375">mask[4]</text>
+      <text class="ml off" x="0" y="447">mask[5]</text>
+
+      <!-- step 1: row 0 -->
+      <g class="frag" data-f="1">
+        <rect class="tg" x="150" y="52" width="56" height="56" rx="8"/><text class="tt w" x="178" y="88">g</text>
+        <g id="spd-m0">
+          <rect class="b0" x="470" y="60" width="22" height="40"/><rect class="b0" x="494" y="60" width="22" height="40"/><rect class="b1" x="518" y="60" width="22" height="40"/><rect class="b1" x="542" y="60" width="22" height="40"/>
+          <rect class="b0" x="566" y="60" width="22" height="40"/><rect class="b0" x="590" y="60" width="22" height="40"/><rect class="b0" x="614" y="60" width="22" height="40"/><rect class="b1" x="638" y="60" width="22" height="40"/>
+          <rect class="b0" x="662" y="60" width="22" height="40"/><rect class="b0" x="686" y="60" width="22" height="40"/><rect class="b0" x="710" y="60" width="22" height="40"/><rect class="b1" x="734" y="60" width="22" height="40"/>
+          <rect class="b1" x="758" y="60" width="22" height="40"/><rect class="b0" x="782" y="60" width="22" height="40"/><rect class="b0" x="806" y="60" width="22" height="40"/><rect class="b0" x="830" y="60" width="22" height="40"/>
+          <rect class="b1" x="854" y="60" width="22" height="40"/><rect class="b0" x="878" y="60" width="22" height="40"/><rect class="b0" x="902" y="60" width="22" height="40"/><rect class="b0" x="926" y="60" width="22" height="40"/>
+        </g>
+      </g>
+
+      <!-- step 2: try drafts -->
+      <g class="frag" data-f="2">
+        <rect class="tg" x="150" y="124" width="56" height="56" rx="8"/><text class="tt w" x="178" y="160">g</text>
+        <rect class="td" x="214" y="124" width="56" height="56" rx="8"/><text class="tt" x="242" y="160">d1</text>
+        <rect class="b0" x="470" y="132" width="22" height="40"/><rect class="b1" x="494" y="132" width="22" height="40"/><rect class="b0" x="518" y="132" width="22" height="40"/><rect class="b0" x="542" y="132" width="22" height="40"/>
+        <rect class="b0" x="566" y="132" width="22" height="40"/><rect class="b1" x="590" y="132" width="22" height="40"/><rect class="b1" x="614" y="132" width="22" height="40"/><rect class="b0" x="638" y="132" width="22" height="40"/>
+        <rect class="b0" x="662" y="132" width="22" height="40"/><rect class="b0" x="686" y="132" width="22" height="40"/><rect class="b0" x="710" y="132" width="22" height="40"/><rect class="b0" x="734" y="132" width="22" height="40"/>
+        <rect class="b0" x="758" y="132" width="22" height="40"/><rect class="b1" x="782" y="132" width="22" height="40"/><rect class="b0" x="806" y="132" width="22" height="40"/><rect class="b0" x="830" y="132" width="22" height="40"/>
+        <rect class="b0" x="854" y="132" width="22" height="40"/><rect class="b0" x="878" y="132" width="22" height="40"/><rect class="b1" x="902" y="132" width="22" height="40"/><rect class="b0" x="926" y="132" width="22" height="40"/>
+
+        <rect class="tg" x="150" y="196" width="56" height="56" rx="8"/><text class="tt w" x="178" y="232">g</text>
+        <rect class="td" x="214" y="196" width="56" height="56" rx="8"/><text class="tt" x="242" y="232">d1</text>
+        <rect class="td" x="278" y="196" width="56" height="56" rx="8"/><text class="tt" x="306" y="232">d2</text>
+        <rect class="b0" x="470" y="204" width="22" height="40"/><rect class="b0" x="494" y="204" width="22" height="40"/><rect class="b0" x="518" y="204" width="22" height="40"/><rect class="b0" x="542" y="204" width="22" height="40"/>
+        <rect class="b1" x="566" y="204" width="22" height="40"/><rect class="b0" x="590" y="204" width="22" height="40"/><rect class="b0" x="614" y="204" width="22" height="40"/><rect class="b0" x="638" y="204" width="22" height="40"/>
+        <rect class="b0" x="662" y="204" width="22" height="40"/><rect class="b1" x="686" y="204" width="22" height="40"/><rect class="b1" x="710" y="204" width="22" height="40"/><rect class="b0" x="734" y="204" width="22" height="40"/>
+        <rect class="b0" x="758" y="204" width="22" height="40"/><rect class="bx" x="782" y="204" width="22" height="40"/><rect class="b0" x="806" y="204" width="22" height="40"/><rect class="b1" x="830" y="204" width="22" height="40"/>
+        <rect class="b0" x="854" y="204" width="22" height="40"/><rect class="b0" x="878" y="204" width="22" height="40"/><rect class="b0" x="902" y="204" width="22" height="40"/><rect class="b0" x="926" y="204" width="22" height="40"/>
+        <text class="s red c" x="793" y="270">d3</text>
+
+        <rect class="tg" x="150" y="268" width="56" height="56" rx="8"/><text class="tt w" x="178" y="304">g</text>
+        <rect class="td" x="214" y="268" width="56" height="56" rx="8"/><text class="tt" x="242" y="304">d1</text>
+        <rect class="td" x="278" y="268" width="56" height="56" rx="8"/><text class="tt" x="306" y="304">d2</text>
+        <rect class="tr" x="342" y="268" width="56" height="56" rx="8"/><text class="tt r" x="370" y="304">d3</text>
+        <rect class="nomask" x="470" y="290" width="478" height="184" rx="8"/>
+        <text class="red" x="494" y="340">accept_token(d3) 返回 False</text>
+        <text class="s" x="494" y="384">d3 不合语法：break，</text>
+        <text class="s" x="494" y="414">后面的位置不再出 mask</text>
+      </g>
+
+      <!-- step 3: rollback -->
+      <g class="frag" data-f="3">
+        <path class="rb" d="M128 296 V84" marker-end="url(#spd-g)"/>
+        <text class="note grn" x="0" y="536">matcher.rollback(2)</text>
+        <text class="note" x="272" y="536">试走全部撤销，matcher 回到 g 之后的状态。</text>
+        <text class="s" x="0" y="578">真正的推进留到下一步，用实际被接受的 token；所以回滚深度留了 MAX_ROLLBACK_TOKENS = nextn + 2 = 7。</text>
+      </g>
+
+      <!-- step 4: GPU side -->
+      <g class="frag" data-f="4">
+        <text class="hd" x="1040" y="24">GPU：mask 打在 logits 第 ftp + k 行</text>
+        <path class="wire" d="M956 80 H1028" marker-end="url(#spd-a)"/>
+        <path class="wire" d="M956 152 H1028" marker-end="url(#spd-a)"/>
+        <path class="wire" d="M956 224 H1028" marker-end="url(#spd-a)"/>
+        <rect class="lr" x="1040" y="52" width="656" height="56" rx="8"/>
+        <text x="1062" y="89">验证 d1：合法，照常做接受判定</text>
+        <rect class="lr" x="1040" y="124" width="656" height="56" rx="8"/>
+        <text x="1062" y="161">验证 d2：合法，照常做接受判定</text>
+        <rect class="lr bad" x="1040" y="196" width="656" height="56" rx="8"/>
+        <text class="red" x="1062" y="233">验证 d3：logit 已是 −inf，必拒，重采合法 token</text>
+        <rect class="lr void" x="1040" y="268" width="656" height="200" rx="8"/>
+        <text class="s" x="1062" y="360">接受只认连续前缀：d3 一拒，</text>
+        <text class="s" x="1062" y="390">后面三行的结果本来就不要</text>
+      </g>
+    </svg>
+  </div>
+  <div class="cite">deepinfer/model_executor/layers/sampler.py:361-376, :433 · …/tilelang_ops/cuda/structure_output.py:39</div>
+  <aside class="notes">
+    <p>DSpark 一步要验证好几个草稿 token，可语法状态机一次只能往前走一个 token。这里没有给草稿单写一套语法验证，而是让 matcher 假装草稿都被接受，试着走一遍。</p>
+    <p>〔下一步〕先是正常的一张：matcher 吃完上一步真正接受的 token，停在 golden 之后，填出 mask 零，绿色格子是这个位置合法的 token。〔下一步〕然后试走：接受 d1，出 mask 一；接受 d2，出 mask 二；轮到 d3，matcher 说不合语法，循环直接 break，后面的位置不出 mask 了。</p>
+    <p>〔下一步〕走完立刻回滚两步，matcher 恢复原状。它真正的推进要等下一步，那时才知道验证实际接受了几个。〔下一步〕GPU 这边，一个 kernel 把每张 mask 打到这个请求对应的那一行 logits 上。d3 那一行里 d3 自己已经是负无穷，接受概率是零，必然被拒，并且会从合法 token 里重采一个。于是语法约束完全复用了原来的验证流程。采样这条线到这里讲完，下一节看图像和 kernel 栈。</p>
+  </aside>
+</section>

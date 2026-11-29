@@ -1,0 +1,533 @@
+<style>
+/* ---------- shared token vocabulary (ds-step, ds-verify) ---------- */
+#ds-step svg text.c, #ds-verify svg text.c, #ds-zos svg text.c, #ds-gain svg text.c, #ds-varlen svg text.c { text-anchor: middle; }
+#ds-step svg text.e, #ds-verify svg text.e, #ds-zos svg text.e, #ds-gain svg text.e, #ds-varlen svg text.e { text-anchor: end; }
+#ds-step .t-done, #ds-verify .t-done { fill: var(--decode-bg); stroke: var(--decode); stroke-width: 2.5; }
+#ds-step .t-new, #ds-verify .t-new { fill: var(--decode); stroke: var(--decode); stroke-width: 2.5; }
+#ds-step .t-draft, #ds-verify .t-draft { fill: var(--surface); stroke: var(--decode); stroke-width: 2.5; stroke-dasharray: 9 6; }
+#ds-step .t-rej, #ds-verify .t-rej { fill: var(--entry-bg); stroke: var(--entry); stroke-width: 2.5; stroke-dasharray: 9 6; }
+#ds-step .t-noise { fill: var(--line-2); stroke: #9aa7b9; stroke-width: 2.5; }
+#ds-step .tt, #ds-verify .tt { font-family: var(--mono); font-size: 26px; font-weight: 600; text-anchor: middle; }
+#ds-step .tt.w, #ds-verify .tt.w { fill: #fff; }
+#ds-step .tt.r, #ds-verify .tt.r { fill: var(--entry); }
+#ds-step .tt.g { fill: var(--muted); font-size: 21px; font-weight: 500; }
+#ds-step .strike, #ds-verify .strike { stroke: var(--entry); stroke-width: 3; }
+#ds-step .runbar { fill: var(--gpu); }
+#ds-step .runt { fill: #fff; font-size: 22px; font-weight: 600; text-anchor: middle; }
+#ds-step .rowl { font-size: 27px; font-weight: 600; }
+#ds-step .ann { font-size: 25px; font-weight: 600; }
+#ds-step .ok, #ds-verify .ok { fill: var(--cpu); font-weight: 700; }
+
+/* ---------- ds-verify ---------- */
+#ds-verify .trk { fill: var(--line-2); }
+#ds-verify .fil { fill: var(--decode); }
+#ds-verify .fil.off { fill: #c3ccd8; transition: fill .35s; }
+#ds-verify .utick { stroke: var(--ink); stroke-width: 4; }
+#ds-verify .utick.off { stroke: #8f9cb0; transition: stroke .35s; }
+#ds-verify .val { font-family: var(--mono); font-size: 21px; text-anchor: middle; }
+#ds-verify .val.off { fill: #8f9cb0; transition: fill .35s; }
+/* step 1 judges every draft on its own; d4/d5 only grey out once the prefix rule lands (step 2) */
+#ds-verify[data-step="1"] .fil.off { fill: var(--decode); }
+#ds-verify[data-step="1"] .utick.off { stroke: var(--ink); }
+#ds-verify[data-step="1"] .val.off { fill: var(--ink); }
+#ds-verify .rowl { font-size: 26px; font-weight: 600; }
+#ds-verify .kvc { fill: var(--kv-bg); stroke: var(--kv); stroke-width: 2.5; }
+#ds-verify .kvold { fill: var(--surface); stroke: var(--kv); stroke-width: 2.5; }
+#ds-verify .kvbad { fill: url(#dsv-hatch); stroke: var(--entry); stroke-width: 2.5; stroke-dasharray: 9 6; }
+#ds-verify .ptr { stroke: var(--ink); stroke-width: 3; fill: none; }
+#ds-verify .ptr.soft { stroke: #9aa7b9; stroke-dasharray: 7 6; }
+#ds-verify .ptrt { font-family: var(--mono); font-size: 21px; text-anchor: middle; }
+#ds-verify .ptrt.hot { font-weight: 700; fill: var(--kv); }
+
+/* ---------- ds-varlen: default = final state, earlier steps override ---------- */
+#ds-varlen .dv-top { display: grid; grid-template-columns: 930px 1fr; gap: 56px; align-items: center; }
+#ds-varlen .dv-grid { display: grid; grid-template-columns: 96px 96px repeat(5, 104px) 1fr; gap: 8px; align-items: center; }
+#ds-varlen .dv-h { font-family: var(--mono); font-size: 21px; color: var(--muted); text-align: center; }
+#ds-varlen .dv-r { font-size: 25px; font-weight: 600; color: var(--ink-2); }
+#ds-varlen .dv-c {
+  height: 64px; border-radius: 10px; border: 2.5px dashed var(--decode); background: var(--surface);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 27px; font-weight: 600; color: var(--ink);
+  transition: background .35s, opacity .35s, border-color .35s, color .35s;
+}
+#ds-varlen .dv-c.gold { border-style: solid; background: var(--decode); color: #fff; font-size: 22px; }
+#ds-varlen .dv-c.sel { background: var(--decode-bg); border-style: solid; }
+#ds-varlen .dv-c.no { border-color: #b4bfcd; color: #93a0b3; background: transparent; }
+#ds-varlen[data-step="0"] .dv-c.sel, #ds-varlen[data-step="1"] .dv-c.sel,
+#ds-varlen[data-step="0"] .dv-c.no, #ds-varlen[data-step="1"] .dv-c.no { background: var(--surface); border-style: dashed; border-color: var(--decode); color: var(--ink); }
+#ds-varlen .raw { display: none; }
+#ds-varlen[data-step="0"] .raw { display: inline; }
+#ds-varlen[data-step="0"] .cum { display: none; }
+#ds-varlen .dv-len { font-family: var(--mono); font-size: 24px; font-weight: 600; color: var(--decode); padding-left: 14px; white-space: nowrap; transition: opacity .35s; }
+#ds-varlen[data-step="0"] .dv-len, #ds-varlen[data-step="1"] .dv-len, #ds-varlen[data-step="2"] .dv-len { opacity: 0; visibility: hidden; }
+#ds-varlen .dv-cap { margin-top: 14px; font-size: 24px; color: var(--ink-2); padding-left: 104px; }
+#ds-varlen .dv-late { transition: opacity .35s; }
+#ds-varlen[data-step="0"] .dv-late, #ds-varlen[data-step="1"] .dv-late { opacity: 0; }
+#ds-varlen .dv-strip { margin-top: 30px; }
+#ds-varlen .dv-strip-h { font-size: 25px; color: var(--ink-2); margin-bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+#ds-varlen .dv-q { display: flex; gap: 6px; align-items: stretch; }
+#ds-varlen .dv-q i {
+  flex: 1; font-style: normal; text-align: center; border-radius: 8px; padding: 7px 0 6px; line-height: 1.2;
+  font-family: var(--mono); font-size: 21px; font-weight: 600; border: 2.5px solid var(--decode); background: var(--decode-bg);
+}
+#ds-varlen .dv-q i small { display: block; font-size: 20px; font-weight: 500; color: var(--ink-2); }
+#ds-varlen .dv-q i.no { border: 2.5px dashed #b4bfcd; background: transparent; color: #93a0b3; }
+#ds-varlen .dv-q i.no small { color: #93a0b3; }
+#ds-varlen .dv-q .cut { flex: 0 0 5px; background: var(--ink); border-radius: 3px; margin: -8px 5px; }
+#ds-varlen .curve { fill: none; stroke: var(--decode); stroke-width: 4; stroke-linejoin: round; }
+#ds-varlen .tier { stroke: #9aa7b9; stroke-width: 2; stroke-dasharray: 6 6; }
+#ds-varlen .axis { stroke: var(--ink-2); stroke-width: 2.5; fill: none; }
+#ds-varlen .best { fill: var(--decode); stroke: #fff; stroke-width: 3; }
+#ds-varlen .bestt { font-weight: 700; fill: var(--decode); font-size: 24px; }
+
+/* ---------- ds-zos ---------- */
+#ds-zos .zone-cpu { fill: var(--cpu-bg); stroke: var(--cpu); stroke-width: 2.5; }
+#ds-zos .zone-gpu { fill: var(--gpu-bg); stroke: var(--gpu); stroke-width: 2.5; }
+#ds-zos .card { fill: var(--surface); stroke: var(--ink-2); stroke-width: 2.5; }
+#ds-zos .card.stale { stroke: #9aa7b9; stroke-dasharray: 9 6; }
+#ds-zos .card.fn-cpu { stroke: var(--cpu); stroke-width: 3; }
+#ds-zos .card.fn-gpu { stroke: var(--gpu); stroke-width: 3; }
+#ds-zos .big { font-family: var(--mono); font-size: 33px; font-weight: 700; text-anchor: middle; }
+#ds-zos .fnm { font-family: var(--mono); font-size: 23px; font-weight: 600; text-anchor: middle; }
+#ds-zos .zl { font-size: 27px; font-weight: 700; }
+#ds-zos .zl.cpu { fill: var(--cpu); }
+#ds-zos .zl.gpu { fill: var(--gpu); }
+#ds-zos .sq { fill: var(--decode-bg); stroke: var(--decode); stroke-width: 2; }
+#ds-zos .sq.gold { fill: var(--decode); }
+#ds-zos .sq.old { fill: var(--surface); stroke: #9aa7b9; }
+#ds-zos .sq.oldg { fill: #9aa7b9; stroke: #9aa7b9; }
+#ds-zos .rl { font-family: var(--mono); font-size: 22px; font-weight: 600; }
+#ds-zos .h2d { stroke: var(--cpu); stroke-width: 4; fill: none; }
+#ds-zos .d2h { stroke: var(--gpu); stroke-width: 4; fill: none; }
+#ds-zos .lab { font-size: 22px; }
+#ds-zos .lab.m { font-size: 21px; }
+
+/* ---------- ds-gain ---------- */
+#ds-gain .hd { font-size: 25px; font-weight: 600; }
+#ds-gain .conc { font-family: var(--mono); font-size: 34px; font-weight: 600; text-anchor: end; }
+#ds-gain .band { fill: #fff3c9; }
+#ds-gain .sep { stroke: var(--line); stroke-width: 1.5; }
+#ds-gain .fix { fill: none; stroke: #8f9cb0; stroke-width: 2.5; stroke-dasharray: 8 6; }
+#ds-gain .ver { fill: var(--gpu); }
+#ds-gain .acc0 { fill: #c3ccd8; }
+#ds-gain .acc1 { fill: var(--decode); }
+#ds-gain .pos { fill: var(--decode); }
+#ds-gain .neg { fill: var(--entry); }
+#ds-gain .v { font-family: var(--mono); font-size: 24px; font-weight: 600; }
+#ds-gain .v.w { fill: #fff; }
+#ds-gain .v.neg { fill: var(--entry); }
+#ds-gain .v.pos { fill: var(--decode); }
+#ds-gain .zero { stroke: var(--ink-2); stroke-width: 2.5; }
+#ds-gain .tag { fill: var(--prefill); font-size: 21px; font-weight: 600; }
+</style>
+
+<section class="slide divider" id="ds-open" data-sec="DSpark">
+  <div class="sec-no">08</div>
+  <h2>DSpark</h2>
+  <p class="lede">一次 forward 出好几个 token：小模块先打草稿，主模型一边往下算一边验收。README 叫它 DSpark，代码里的草稿模块叫 <code>DFlash</code>，变量名则到处是 MTP 和 <code>nextn</code>。</p>
+  <aside class="notes">
+    <p>缓存是为了不重复算，这一节是让每次 forward 多出几个 token。README 叫 DSpark，类名是 DFlash，变量里是 MTP 和 nextn，都是一回事。</p>
+  </aside>
+</section>
+
+<section class="slide" id="ds-step">
+  <h2>一步之内：验证旧草稿，采一个新 token，再起草 5 个</h2>
+  <p class="lede">跟着一个请求走一步；<code>DEEPINFER_USE_NEXTN_DECODE</code> 默认 5，设 0 关闭</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 590" width="1696" height="590">
+      <!-- position header -->
+      <g>
+        <text class="s m c" x="348" y="22">p</text><text class="s m c" x="460" y="22">p+1</text><text class="s m c" x="572" y="22">p+2</text>
+        <text class="s m c" x="684" y="22">p+3</text><text class="s m c" x="796" y="22">p+4</text><text class="s m c" x="908" y="22">p+5</text>
+        <text class="s m c" x="1020" y="22">p+6</text><text class="s m c" x="1132" y="22">p+7</text><text class="s m c" x="1244" y="22">p+8</text>
+        <text class="s" x="0" y="22">序列位置</text>
+      </g>
+      <!-- row 1: step N input -->
+      <text class="rowl" x="0" y="72">第 N 步的输入</text>
+      <text class="s" x="0" y="102">golden + 上一步的 5 个草稿</text>
+      <rect class="t-new" x="300" y="38" width="96" height="70" rx="10"/><text class="tt w" x="348" y="82">g</text>
+      <rect class="t-draft" x="412" y="38" width="96" height="70" rx="10"/><text class="tt" x="460" y="82">d1</text>
+      <rect class="t-draft" x="524" y="38" width="96" height="70" rx="10"/><text class="tt" x="572" y="82">d2</text>
+      <rect class="t-draft" x="636" y="38" width="96" height="70" rx="10"/><text class="tt" x="684" y="82">d3</text>
+      <rect class="t-draft" x="748" y="38" width="96" height="70" rx="10"/><text class="tt" x="796" y="82">d4</text>
+      <rect class="t-draft" x="860" y="38" width="96" height="70" rx="10"/><text class="tt" x="908" y="82">d5</text>
+      <text class="ann" x="1340" y="68">6 行一起进主模型</text>
+      <text class="s m" x="1340" y="98">seqlen_q = 1 + nextn</text>
+
+      <!-- step 1: main forward + verify -->
+      <g class="frag" data-f="1">
+        <rect class="runbar" x="300" y="122" width="656" height="46" rx="8"/>
+        <text class="runt" x="628" y="153">主模型一次 forward，Sampler 逐行验证</text>
+        <text class="rowl" x="0" y="216">验证之后</text>
+        <text class="s" x="0" y="246">接受 2 个，第 3 个被拒</text>
+        <rect class="t-done" x="300" y="182" width="96" height="70" rx="10"/><text class="tt" x="348" y="226">g</text>
+        <rect class="t-done" x="412" y="182" width="96" height="70" rx="10"/><text class="tt" x="460" y="226">d1</text>
+        <rect class="t-done" x="524" y="182" width="96" height="70" rx="10"/><text class="tt" x="572" y="226">d2</text>
+        <rect class="t-new" x="636" y="182" width="96" height="70" rx="10"/><text class="tt w" x="684" y="226">t</text>
+        <rect class="t-rej" x="748" y="182" width="96" height="70" rx="10"/><text class="tt r" x="796" y="226">d4</text>
+        <line class="strike" x1="762" y1="240" x2="830" y2="194"/>
+        <rect class="t-rej" x="860" y="182" width="96" height="70" rx="10"/><text class="tt r" x="908" y="226">d5</text>
+        <line class="strike" x1="874" y1="240" x2="942" y2="194"/>
+        <text class="ann" x="1340" y="212">本步落账 3 个 token</text>
+        <text class="s" x="1340" y="242">d1、d2，加上新采样的 t</text>
+      </g>
+
+      <!-- step 2: DFlash drafts -->
+      <g class="frag" data-f="2">
+        <path class="wire" d="M684 252 V316" marker-end="url(#dss-a)"/>
+        <text class="rowl" x="0" y="356">DFlash 的输入</text>
+        <text class="s" x="0" y="386">新 token + 4 个 noise 占位</text>
+        <rect class="t-new" x="636" y="322" width="96" height="70" rx="10"/><text class="tt w" x="684" y="366">t</text>
+        <rect class="t-noise" x="748" y="322" width="96" height="70" rx="10"/><text class="tt g" x="796" y="364">noise</text>
+        <rect class="t-noise" x="860" y="322" width="96" height="70" rx="10"/><text class="tt g" x="908" y="364">noise</text>
+        <rect class="t-noise" x="972" y="322" width="96" height="70" rx="10"/><text class="tt g" x="1020" y="364">noise</text>
+        <rect class="t-noise" x="1084" y="322" width="96" height="70" rx="10"/><text class="tt g" x="1132" y="364">noise</text>
+        <rect class="runbar" x="636" y="406" width="656" height="46" rx="8"/>
+        <text class="runt" x="964" y="437">DFlash 层只跑一遍，5 个位置一起算，再依次采样</text>
+        <text class="ann" x="1340" y="352">不是自回归跑 5 次</text>
+        <text class="s" x="1340" y="382">位置之间的依赖只靠</text>
+        <text class="s" x="1340" y="410">一阶 Markov 修正补上</text>
+      </g>
+
+      <!-- step 3: next step input -->
+      <g class="frag" data-f="3">
+        <text class="rowl" x="0" y="500">第 N+1 步的输入</text>
+        <text class="s" x="0" y="530">又是 golden + 5 个草稿</text>
+        <rect class="t-new" x="636" y="466" width="96" height="70" rx="10"/><text class="tt w" x="684" y="510">t</text>
+        <rect class="t-draft" x="748" y="466" width="96" height="70" rx="10"/><text class="tt" x="796" y="510">d1′</text>
+        <rect class="t-draft" x="860" y="466" width="96" height="70" rx="10"/><text class="tt" x="908" y="510">d2′</text>
+        <rect class="t-draft" x="972" y="466" width="96" height="70" rx="10"/><text class="tt" x="1020" y="510">d3′</text>
+        <rect class="t-draft" x="1084" y="466" width="96" height="70" rx="10"/><text class="tt" x="1132" y="510">d4′</text>
+        <rect class="t-draft" x="1196" y="466" width="96" height="70" rx="10"/><text class="tt" x="1244" y="510">d5′</text>
+        <text class="ann" x="1340" y="496">每个草稿附一个 confidence</text>
+        <text class="s" x="1340" y="526">Confidence Head 预测它被接受的概率</text>
+      </g>
+
+      <!-- legend -->
+      <g>
+        <rect class="t-new" x="300" y="560" width="30" height="24" rx="5"/><text class="s" x="340" y="580">本步的 golden / 新采样</text>
+        <rect class="t-done" x="596" y="560" width="30" height="24" rx="5"/><text class="s" x="636" y="580">已落账</text>
+        <rect class="t-draft" x="736" y="560" width="30" height="24" rx="5"/><text class="s" x="776" y="580">草稿，待验证</text>
+        <rect class="t-rej" x="936" y="560" width="30" height="24" rx="5"/><text class="s" x="976" y="580">丢弃</text>
+      </g>
+      <defs><marker id="dss-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#33415a"/></marker></defs>
+    </svg>
+  </div>
+  <div class="cite">deepinfer/model_executor/models/mtp/dflash.py:230, 308 · deepinfer/model_executor/layers/sampler.py:74</div>
+  <aside class="notes">
+    <p>盯住一个请求。第 N 步送进主模型的是六行：上一步真正采出的那个，代码里叫 golden，加上上一步打的五个草稿。</p>
+    <p>〔下一步〕一次 forward 把六行都算了，采样器逐行对答案。这里前两个通过，第三个被拒，就在那个位置重采一个新 token。一次 forward，落账三个。</p>
+    <p>〔下一步〕然后是 DFlash：输入是新 token 加四个 noise 占位，几层网络只跑一遍，五个位置的 hidden 一起出来；采样时从左到右，位置间的依赖只靠一个很轻的一阶 Markov 修正。</p>
+    <p>〔下一步〕第 N+1 步的输入又齐了。每个草稿还带一个 confidence，后面靠它省算力。先看验证怎么判。</p>
+  </aside>
+</section>
+
+<section class="slide" id="ds-verify">
+  <h2>验证是 rejection sampling，只接受连续前缀</h2>
+  <p class="lede">q 是主模型的分布，p 是 DFlash 起草时的分布；下面的数值是示意</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 590" width="1696" height="590">
+      <defs>
+        <pattern id="dsv-hatch" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="16" height="16" fill="#fdeeee"/><rect width="7" height="16" fill="#f7d4d4"/></pattern>
+        <marker id="dsv-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#15223a"/></marker>
+      </defs>
+      <!-- row A: drafts -->
+      <text class="rowl" x="0" y="44">上一步的草稿</text>
+      <rect class="t-draft" x="270" y="6" width="170" height="62" rx="10"/><text class="tt" x="355" y="46">d1</text>
+      <rect class="t-draft" x="470" y="6" width="170" height="62" rx="10"/><text class="tt" x="555" y="46">d2</text>
+      <rect class="t-draft" x="670" y="6" width="170" height="62" rx="10"/><text class="tt" x="755" y="46">d3</text>
+      <rect class="t-draft" x="870" y="6" width="170" height="62" rx="10"/><text class="tt" x="955" y="46">d4</text>
+      <rect class="t-draft" x="1070" y="6" width="170" height="62" rx="10"/><text class="tt" x="1155" y="46">d5</text>
+
+      <!-- row B: accept prob vs U -->
+      <g class="frag" data-f="1">
+        <text class="rowl" x="0" y="118">接受概率</text>
+        <text class="s m" x="0" y="148">min(1, q/p) 对比 U</text>
+        <rect class="trk" x="270" y="96" width="170" height="30" rx="6"/><rect class="fil" x="270" y="96" width="170" height="30" rx="6"/><line class="utick" x1="375" y1="88" x2="375" y2="134"/>
+        <text class="val" x="355" y="164">1.00 &gt; U=.62</text>
+        <rect class="trk" x="470" y="96" width="170" height="30" rx="6"/><rect class="fil" x="470" y="96" width="141" height="30" rx="6"/><line class="utick" x1="540" y1="88" x2="540" y2="134"/>
+        <text class="val" x="555" y="164">.83 &gt; U=.41</text>
+        <rect class="trk" x="670" y="96" width="170" height="30" rx="6"/><rect class="fil" x="670" y="96" width="20" height="30" rx="6"/><line class="utick" x1="767" y1="88" x2="767" y2="134"/>
+        <text class="val" x="755" y="164" style="fill:var(--entry);font-weight:700">.12 &lt; U=.57</text>
+        <rect class="trk" x="870" y="96" width="170" height="30" rx="6"/><rect class="fil off" x="870" y="96" width="162" height="30" rx="6"/><line class="utick off" x1="921" y1="88" x2="921" y2="134"/>
+        <text class="val off" x="955" y="164">.95 &gt; U=.30</text>
+        <rect class="trk" x="1070" y="96" width="170" height="30" rx="6"/><rect class="fil off" x="1070" y="96" width="153" height="30" rx="6"/><line class="utick off" x1="1195" y1="88" x2="1195" y2="134"/>
+        <text class="val off" x="1155" y="164">.90 &gt; U=.74</text>
+        <text class="s" x="1290" y="106">U 由种子和位置哈希得到，</text>
+        <text class="s" x="1290" y="134">没有全局随机状态</text>
+      </g>
+
+      <!-- row C: outcome -->
+      <g class="frag" data-f="2">
+        <text class="rowl" x="0" y="250">这一步的结果</text>
+        <text class="s" x="0" y="280">第一处拒绝就是终点</text>
+        <rect class="t-done" x="270" y="212" width="170" height="62" rx="10"/><text class="tt" x="355" y="252">d1 <tspan class="ok">✓</tspan></text>
+        <rect class="t-done" x="470" y="212" width="170" height="62" rx="10"/><text class="tt" x="555" y="252">d2 <tspan class="ok">✓</tspan></text>
+        <rect class="t-new" x="670" y="212" width="170" height="62" rx="10"/><text class="tt w" x="755" y="252">重采样 t</text>
+        <rect class="t-rej" x="870" y="212" width="170" height="62" rx="10"/><text class="tt r" x="955" y="252">d4</text><line class="strike" x1="890" y1="264" x2="1020" y2="222"/>
+        <rect class="t-rej" x="1070" y="212" width="170" height="62" rx="10"/><text class="tt r" x="1155" y="252">d5</text><line class="strike" x1="1090" y1="264" x2="1220" y2="222"/>
+        <path class="wire thin" d="M755 172 V206" marker-end="url(#dsv-a)"/>
+        <text class="s c" x="1055" y="304">前缀已断：单看能过也不要</text>
+        <text class="s c" x="755" y="304">从 residual 里采</text>
+        <text class="m b" x="1290" y="236" style="font-size:23px">residual = max(q − α·p, 0)</text>
+        <text class="s m" x="1290" y="266">α = exp(−5e-5)</text>
+        <text class="s" x="1290" y="296">防止 residual 全零采不出</text>
+      </g>
+
+      <!-- row D: KV ledger -->
+      <g class="frag" data-f="3">
+        <text class="rowl" x="0" y="408">KV 账本</text>
+        <text class="s m" x="0" y="438">cache.num_tokens</text>
+        <rect class="kvold" x="270" y="370" width="150" height="66" rx="10"/><text class="tt" x="345" y="412" style="fill:var(--kv)">… n</text>
+        <rect class="kvc" x="420" y="370" width="146" height="66" rx="10"/><text class="tt" x="493" y="412">g</text>
+        <rect class="kvc" x="570" y="370" width="146" height="66" rx="10"/><text class="tt" x="643" y="412">d1</text>
+        <rect class="kvc" x="720" y="370" width="146" height="66" rx="10"/><text class="tt" x="793" y="412">d2</text>
+        <rect class="kvbad" x="870" y="370" width="146" height="66" rx="10"/><text class="tt r" x="943" y="412">d3</text>
+        <rect class="kvbad" x="1020" y="370" width="146" height="66" rx="10"/><text class="tt r" x="1093" y="412">d4</text>
+        <rect class="kvbad" x="1170" y="370" width="146" height="66" rx="10"/><text class="tt r" x="1243" y="412">d5</text>
+        <path class="ptr soft" d="M1318 350 V470"/>
+        <text class="ptrt" x="1318" y="498">① advance_optimistically(6)</text>
+        <path class="ptr" d="M868 350 V470"/>
+        <text class="ptrt hot" x="868" y="498">② commit_processed_tokens(3)</text>
+        <path class="wire thin" d="M1300 520 H890" marker-end="url(#dsv-a)"/>
+        <text class="s c" x="1093" y="552">指针退回来；这三格 KV 不擦，下一步原地覆盖</text>
+        <text class="s" x="1360" y="396">写的时候还不知道</text>
+        <text class="s" x="1360" y="424">谁会被拒，所以全写</text>
+      </g>
+    </svg>
+  </div>
+  <div class="cite">deepinfer/model_executor/layers/tilelang_ops/fused_sample.py:232 · csrc/engine/scheduler.hpp:999</div>
+  <aside class="notes">
+    <p>验证不是看草稿是不是主模型的 argmax，那样会改变输出分布，这里是标准的 rejection sampling。</p>
+    <p>〔下一步〕对每个草稿，用主模型的概率 q 除以起草时的概率 p，封顶到一，再和哈希出来的随机数 U 比，条比 U 长就接受。第三个只有零点一二，被拒。</p>
+    <p>〔下一步〕只认连续前缀：第一处拒绝就是终点，在那里从 residual 重采一个。d4、d5 单看能过也作废，因为主模型给它们算分布时，上文里放的还是被拒的 d3。</p>
+    <p>〔下一步〕记账也简单：六行的 KV 全写了，账本先乐观加六，结果回来再改成加三，被拒的三格下一步原地覆盖。可是每次都验满五个，值吗？</p>
+  </aside>
+</section>
+
+<section class="slide" id="ds-varlen" data-steps="3">
+  <h2>不是每个草稿都值得验证：按置信度全局排队</h2>
+  <p class="lede"><code>DEEPINFER_ENABLE_MTP_VARLEN=1</code> 后，每个请求每步验 1 到 nextn+1 行；数值为示意</p>
+  <div class="body">
+    <div class="dv-top">
+      <div>
+        <div class="dv-grid">
+          <span></span><span class="dv-h">golden</span><span class="dv-h">d1</span><span class="dv-h">d2</span><span class="dv-h">d3</span><span class="dv-h">d4</span><span class="dv-h">d5</span><span></span>
+
+          <span class="dv-r">请求 A</span><span class="dv-c gold">必验</span>
+          <span class="dv-c sel"><span class="raw">.95</span><span class="cum">.95</span></span>
+          <span class="dv-c sel"><span class="raw">.92</span><span class="cum">.87</span></span>
+          <span class="dv-c sel"><span class="raw">.90</span><span class="cum">.79</span></span>
+          <span class="dv-c sel"><span class="raw">.85</span><span class="cum">.67</span></span>
+          <span class="dv-c no"><span class="raw">.80</span><span class="cum">.53</span></span>
+          <span class="dv-len">seqlen_q = 5</span>
+
+          <span class="dv-r">请求 B</span><span class="dv-c gold">必验</span>
+          <span class="dv-c sel"><span class="raw">.90</span><span class="cum">.90</span></span>
+          <span class="dv-c sel"><span class="raw">.70</span><span class="cum">.63</span></span>
+          <span class="dv-c no"><span class="raw">.60</span><span class="cum">.38</span></span>
+          <span class="dv-c no"><span class="raw">.50</span><span class="cum">.19</span></span>
+          <span class="dv-c no"><span class="raw">.40</span><span class="cum">.08</span></span>
+          <span class="dv-len">seqlen_q = 3</span>
+
+          <span class="dv-r">请求 C</span><span class="dv-c gold">必验</span>
+          <span class="dv-c sel"><span class="raw">.60</span><span class="cum">.60</span></span>
+          <span class="dv-c no"><span class="raw">.50</span><span class="cum">.30</span></span>
+          <span class="dv-c no"><span class="raw">.90</span><span class="cum">.27</span></span>
+          <span class="dv-c no"><span class="raw">.90</span><span class="cum">.24</span></span>
+          <span class="dv-c no"><span class="raw">.90</span><span class="cum">.22</span></span>
+          <span class="dv-len">seqlen_q = 2</span>
+
+          <span class="dv-r">请求 D</span><span class="dv-c gold">必验</span>
+          <span class="dv-c sel"><span class="raw">.98</span><span class="cum">.98</span></span>
+          <span class="dv-c sel"><span class="raw">.97</span><span class="cum">.95</span></span>
+          <span class="dv-c sel"><span class="raw">.95</span><span class="cum">.90</span></span>
+          <span class="dv-c sel"><span class="raw">.93</span><span class="cum">.84</span></span>
+          <span class="dv-c sel"><span class="raw">.90</span><span class="cum">.76</span></span>
+          <span class="dv-len">seqlen_q = 6</span>
+        </div>
+        <p class="dv-cap"><span class="raw">Confidence Head 给的是每个草稿各自的接受概率</span><span class="cum">累乘之后 = 这个草稿连同它前面的都被接受的概率</span></p>
+      </div>
+
+      <div class="dv-late">
+        <svg viewBox="0 0 640 372" width="640" height="372">
+          <text class="s" x="60" y="22">期望产出 token ÷ 预计耗时</text>
+          <path class="axis" d="M60 36 V310 H600"/>
+          <line class="tier" x1="166" y1="50" x2="166" y2="310"/><line class="tier" x1="358" y1="50" x2="358" y2="310"/><line class="tier" x1="550" y1="50" x2="550" y2="310"/>
+          <polyline class="curve" points="70,270 94,254 118,228 142,202 166,178 190,190 214,170 238,150 262,132 286,114 310,99 334,84 358,71 382,112 406,105 430,99 454,93 478,89 502,85 526,81 550,79"/>
+          <circle class="best" cx="358" cy="71" r="11"/>
+          <text class="bestt" x="378" y="58">最优：16</text>
+          <text class="s" x="374" y="160">多验 1 行就跨档，</text>
+          <text class="s" x="374" y="188">整步变慢</text>
+          <text class="s m c" x="70" y="338">4</text><text class="s m c" x="166" y="338">8</text><text class="s m c" x="358" y="338">16</text><text class="s m c" x="550" y="338">24</text>
+          <text class="s e" x="600" y="368">total_q：本步送验的总行数（虚线 = CUDA graph 档位）</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="dv-strip dv-late">
+      <div class="dv-strip-h"><span>20 个（请求, 位置）放在一起，按累乘接受率从高到低排</span><span><b>取前 12 个</b> → total_q = 4 + 12 = 16</span></div>
+      <div class="dv-q">
+        <i>D1<small>.98</small></i><i>A1<small>.95</small></i><i>D2<small>.95</small></i><i>B1<small>.90</small></i><i>D3<small>.90</small></i><i>A2<small>.87</small></i>
+        <i>D4<small>.84</small></i><i>A3<small>.79</small></i><i>D5<small>.76</small></i><i>A4<small>.67</small></i><i>B2<small>.63</small></i><i>C1<small>.60</small></i>
+        <span class="cut"></span>
+        <i class="no">A5<small>.53</small></i><i class="no">B3<small>.38</small></i><i class="no">C2<small>.30</small></i><i class="no">C3<small>.27</small></i>
+        <i class="no">C4<small>.24</small></i><i class="no">C5<small>.22</small></i><i class="no">B4<small>.19</small></i><i class="no">B5<small>.08</small></i>
+      </div>
+    </div>
+  </div>
+  <div class="cite">csrc/engine/mtp_varlen.hpp:231 · csrc/engine/scheduler.hpp:1246</div>
+  <aside class="notes">
+    <p>四个请求、每个五个草稿，格子里是 Confidence Head 预测的接受概率。定长验证会把二十格全验一遍。</p>
+    <p>〔下一步〕因为只认前缀，有意义的是累乘。看请求 C，后三个单看都是零点九，可第二个只有零点五，累乘后全在零点三以下。</p>
+    <p>〔下一步〕把二十格放进一个队列全局排序，从高到低往 batch 里加。期望产出每次多一点，耗时查启动时实测的曲线。CUDA graph 按档位 padding，所以曲线是锯齿：加到十六还在一档，第十七个就跨档。取比值最大的点。</p>
+    <p>〔下一步〕名额发回去：D 验满六行，C 只验两行。不过这里藏着一个时序问题。</p>
+  </aside>
+</section>
+
+<section class="slide" id="ds-zos">
+  <h2>和异步调度的配合：CPU 定总量，GPU 定分配</h2>
+  <p class="lede"><code>schedule(N+1)</code> 运行时，第 N 步的 confidence 还在 GPU 上没回来</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 584" width="1696" height="584">
+      <defs>
+        <marker id="dsz-a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#33415a"/></marker>
+        <marker id="dsz-c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#087f5b"/></marker>
+        <marker id="dsz-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#15223a"/></marker>
+      </defs>
+
+      <!-- CPU zone -->
+      <rect class="zone-cpu" x="0" y="0" width="1696" height="220" rx="16"/>
+      <text class="zl cpu" x="28" y="42">CPU · schedule(N+1)</text>
+      <rect class="card stale" x="28" y="70" width="400" height="120" rx="12"/>
+      <text class="b c" x="228" y="118">第 N−1 步的接受率</text>
+      <text class="s c" x="228" y="152">CPU 手里最新的，已经旧了一步</text>
+
+      <!-- GPU zone -->
+      <rect class="zone-gpu" x="0" y="330" width="1696" height="252" rx="16"/>
+      <text class="zl gpu" x="28" y="372">GPU · 第 N+1 步 forward 之前</text>
+      <rect class="card" x="28" y="408" width="400" height="140" rx="12"/>
+      <text class="m b c" x="228" y="456" style="font-size:23px">confidence_rates_gpu</text>
+      <text class="s c" x="228" y="490">第 N 步刚算出来的，</text>
+      <text class="s c" x="228" y="518">留了一份在显存里</text>
+
+      <!-- step 1: CPU fixes the total -->
+      <g class="frag" data-f="1">
+        <path class="wire" d="M428 130 H486" marker-end="url(#dsz-a)"/>
+        <rect class="card fn-cpu" x="492" y="70" width="330" height="120" rx="12"/>
+        <text class="fnm" x="657" y="118">MTPVarlen::schedule</text>
+        <text class="s c" x="657" y="152">排序 + 查耗时曲线</text>
+        <path class="wire" d="M822 130 H880" marker-end="url(#dsz-a)"/>
+        <rect class="card fn-cpu" x="886" y="70" width="290" height="120" rx="12"/>
+        <text class="big" x="1031" y="124">total_q = 16</text>
+        <text class="s c" x="1031" y="160">定死：它决定用哪档 graph</text>
+        <!-- tentative allocation -->
+        <text class="s" x="1250" y="42">每请求长度：按旧数据暂定</text>
+        <g transform="translate(1250,58)">
+          <text class="rl" x="0" y="22">A</text><rect class="sq oldg" x="34" y="2" width="26" height="26" rx="4"/><rect class="sq old" x="64" y="2" width="26" height="26" rx="4"/><rect class="sq old" x="94" y="2" width="26" height="26" rx="4"/><rect class="sq old" x="124" y="2" width="26" height="26" rx="4"/><rect class="sq old" x="154" y="2" width="26" height="26" rx="4"/><text class="rl" x="240" y="22">5</text>
+          <text class="rl" x="0" y="58">B</text><rect class="sq oldg" x="34" y="38" width="26" height="26" rx="4"/><rect class="sq old" x="64" y="38" width="26" height="26" rx="4"/><rect class="sq old" x="94" y="38" width="26" height="26" rx="4"/><text class="rl" x="240" y="58">3</text>
+          <text class="rl" x="0" y="94">C</text><rect class="sq oldg" x="34" y="74" width="26" height="26" rx="4"/><rect class="sq old" x="64" y="74" width="26" height="26" rx="4"/><text class="rl" x="240" y="94">2</text>
+          <text class="rl" x="0" y="130">D</text><rect class="sq oldg" x="34" y="110" width="26" height="26" rx="4"/><rect class="sq old" x="64" y="110" width="26" height="26" rx="4"/><rect class="sq old" x="94" y="110" width="26" height="26" rx="4"/><rect class="sq old" x="124" y="110" width="26" height="26" rx="4"/><rect class="sq old" x="154" y="110" width="26" height="26" rx="4"/><rect class="sq old" x="184" y="110" width="26" height="26" rx="4"/><text class="rl" x="240" y="130">6</text>
+          <text class="s" x="290" y="76">合计 16</text>
+        </g>
+      </g>
+
+      <!-- step 2: GPU redistributes -->
+      <g class="frag" data-f="2">
+        <path class="h2d" d="M1031 190 V402" marker-end="url(#dsz-c)"/>
+        <text class="lab e" x="1010" y="268">H2D，non_blocking</text>
+        <text class="lab m s e" x="1010" y="298">remap · seqlens_q · seqlens_k</text>
+        <path class="wire" d="M428 478 H486" marker-end="url(#dsz-a)"/>
+        <rect class="card fn-gpu" x="492" y="408" width="684" height="140" rx="12"/>
+        <text class="fnm" x="834" y="446">compute_seqlens_q_by_confidence_rates</text>
+        <text class="lab c" x="834" y="486">① 按 remap 取数并累乘　② 每格并行数出自己的名次</text>
+        <text class="lab c" x="834" y="520">③ 名次 &lt; total_q − num_seqs 的入选</text>
+        <text class="s" x="1250" y="372">每请求长度：按新数据重排</text>
+        <g transform="translate(1250,404)">
+          <text class="rl" x="0" y="22">A</text><rect class="sq gold" x="34" y="2" width="26" height="26" rx="4"/><rect class="sq" x="64" y="2" width="26" height="26" rx="4"/><rect class="sq" x="94" y="2" width="26" height="26" rx="4"/><rect class="sq" x="124" y="2" width="26" height="26" rx="4"/><rect class="sq" x="154" y="2" width="26" height="26" rx="4"/><rect class="sq" x="184" y="2" width="26" height="26" rx="4"/><text class="rl" x="240" y="22">6</text>
+          <text class="rl" x="0" y="58">B</text><rect class="sq gold" x="34" y="38" width="26" height="26" rx="4"/><rect class="sq" x="64" y="38" width="26" height="26" rx="4"/><text class="rl" x="240" y="58">2</text>
+          <text class="rl" x="0" y="94">C</text><rect class="sq gold" x="34" y="74" width="26" height="26" rx="4"/><rect class="sq" x="64" y="74" width="26" height="26" rx="4"/><rect class="sq" x="94" y="74" width="26" height="26" rx="4"/><text class="rl" x="240" y="94">3</text>
+          <text class="rl" x="0" y="130">D</text><rect class="sq gold" x="34" y="110" width="26" height="26" rx="4"/><rect class="sq" x="64" y="110" width="26" height="26" rx="4"/><rect class="sq" x="94" y="110" width="26" height="26" rx="4"/><rect class="sq" x="124" y="110" width="26" height="26" rx="4"/><rect class="sq" x="154" y="110" width="26" height="26" rx="4"/><text class="rl" x="240" y="130">5</text>
+          <text class="s b" x="290" y="76" style="fill:var(--decode)">还是 16</text>
+        </g>
+      </g>
+
+      <!-- step 3: write back -->
+      <g class="frag" data-f="3">
+        <path class="d2h" d="M1576 450 V226" marker-end="url(#dsz-g)"/>
+        <text class="lab e" x="1556" y="268">D2H 回写 pinned buffer，non_blocking</text>
+        <text class="lab m s e" x="1556" y="298">seqlens_q_cpu.copy_(…)</text>
+        <text class="s" x="28" y="284">CPU 发射采样前等这个 event，再用回写的长度修正元数据</text>
+      </g>
+    </svg>
+  </div>
+  <div class="cite">deepinfer/worker/worker.py:219 · csrc/engine/mtp_varlen.hpp:161</div>
+  <aside class="notes">
+    <p>异步调度的代价是调度器看到的世界晚一步。CPU 给第 N+1 步排班时，第 N 步的 confidence 还没回来，它手里最新的是 N−1 步的。</p>
+    <p>〔下一步〕所以 CPU 只做现在必须做的：用旧数据定总量。总行数决定选哪档 CUDA graph，必须现在定死；每个请求分几行只是暂定。</p>
+    <p>〔下一步〕真正的分配交给 GPU 上的一个 TileLang kernel：拿显存里最新的 confidence 累乘，每格并行数出自己的名次，预算内的入选。总数不变，分法变了。</p>
+    <p>〔下一步〕结果异步写回 pinned 内存，CPU 到采样前才用。这次修正 GPU 不用停下来等 CPU。这一套赚多少？</p>
+  </aside>
+</section>
+
+<section class="slide" id="ds-gain">
+  <h2>少验证约 30%，接受长度几乎不变，并发越高赚得越多</h2>
+  <p class="lede">定长验 5 个对比变长验证，官方 Q&amp;A 文档里的表</p>
+  <div class="body">
+    <svg viewBox="0 0 1696 580" width="1696" height="580">
+      <!-- headers -->
+      <text class="s e" x="150" y="30">并发</text><text class="s e" x="150" y="58">seqs/rank</text>
+      <text class="hd" x="210" y="30">平均验证长度</text><text class="s" x="210" y="58">虚线框 = 定长 5</text>
+      <g class="frag" data-f="1"><text class="hd" x="800" y="30">平均接受长度</text><text class="s" x="800" y="58">灰 = 定长，橙 = 变长</text></g>
+      <g class="frag" data-f="2"><text class="hd" x="1330" y="30">估算吞吐增益</text><text class="s" x="1330" y="58">变长相对定长</text></g>
+
+      <!-- highlight band for production point -->
+      <rect class="band" x="0" y="320" width="1696" height="80" rx="10"/>
+      <line class="sep" x1="0" y1="80" x2="1696" y2="80"/>
+
+      <!-- conc labels -->
+      <text class="conc" x="150" y="132">16</text><text class="conc" x="150" y="212">32</text><text class="conc" x="150" y="292">48</text>
+      <text class="conc" x="150" y="366">60</text><text class="tag e" x="150" y="392">生产工作点附近</text>
+      <text class="conc" x="150" y="452">72</text><text class="conc" x="150" y="532">96</text>
+
+      <!-- verified length: 100px per token -->
+      <g>
+        <rect class="ver" x="210" y="98" width="444" height="44" rx="6"/><rect class="fix" x="210" y="98" width="500" height="44" rx="6"/><text class="v w e" x="642" y="129">4.44</text>
+        <rect class="ver" x="210" y="178" width="365" height="44" rx="6"/><rect class="fix" x="210" y="178" width="500" height="44" rx="6"/><text class="v w e" x="563" y="209">3.65</text>
+        <rect class="ver" x="210" y="258" width="394" height="44" rx="6"/><rect class="fix" x="210" y="258" width="500" height="44" rx="6"/><text class="v w e" x="592" y="289">3.94</text>
+        <rect class="ver" x="210" y="338" width="358" height="44" rx="6"/><rect class="fix" x="210" y="338" width="500" height="44" rx="6"/><text class="v w e" x="556" y="369">3.58</text>
+        <rect class="ver" x="210" y="418" width="324" height="44" rx="6"/><rect class="fix" x="210" y="418" width="500" height="44" rx="6"/><text class="v w e" x="522" y="449">3.24</text>
+        <rect class="ver" x="210" y="498" width="324" height="44" rx="6"/><rect class="fix" x="210" y="498" width="500" height="44" rx="6"/><text class="v w e" x="522" y="529">3.24</text>
+      </g>
+
+      <!-- accepted length -->
+      <g class="frag" data-f="1">
+        <rect class="acc0" x="800" y="98" width="332" height="20" rx="4"/><rect class="acc1" x="800" y="122" width="324" height="20" rx="4"/><text class="v" x="1150" y="129">3.32 → 3.24</text>
+        <rect class="acc0" x="800" y="178" width="325" height="20" rx="4"/><rect class="acc1" x="800" y="202" width="317" height="20" rx="4"/><text class="v" x="1150" y="209">3.25 → 3.17</text>
+        <rect class="acc0" x="800" y="258" width="330" height="20" rx="4"/><rect class="acc1" x="800" y="282" width="326" height="20" rx="4"/><text class="v" x="1150" y="289">3.30 → 3.26</text>
+        <rect class="acc0" x="800" y="338" width="330" height="20" rx="4"/><rect class="acc1" x="800" y="362" width="321" height="20" rx="4"/><text class="v" x="1150" y="369">3.30 → 3.21</text>
+        <rect class="acc0" x="800" y="418" width="329" height="20" rx="4"/><rect class="acc1" x="800" y="442" width="312" height="20" rx="4"/><text class="v" x="1150" y="449">3.29 → 3.12</text>
+        <rect class="acc0" x="800" y="498" width="330" height="20" rx="4"/><rect class="acc1" x="800" y="522" width="315" height="20" rx="4"/><text class="v" x="1150" y="529">3.30 → 3.15</text>
+      </g>
+
+      <!-- gain: 17.3px per 1% around x=1400 -->
+      <g class="frag" data-f="2">
+        <line class="zero" x1="1400" y1="88" x2="1400" y2="552"/>
+        <rect class="neg" x="1374" y="98" width="26" height="44" rx="4"/><text class="v neg" x="1414" y="129">−1.5%</text>
+        <rect class="pos" x="1400" y="178" width="28" height="44" rx="4"/><text class="v pos" x="1440" y="209">+1.6%</text>
+        <rect class="pos" x="1400" y="258" width="62" height="44" rx="4"/><text class="v pos" x="1474" y="289">+3.6%</text>
+        <rect class="pos" x="1400" y="338" width="93" height="44" rx="4"/><text class="v pos" x="1505" y="369">+5.4%</text>
+        <rect class="pos" x="1400" y="418" width="116" height="44" rx="4"/><text class="v pos" x="1528" y="449">+6.7%</text>
+        <rect class="pos" x="1400" y="498" width="190" height="44" rx="4"/><text class="v pos" x="1602" y="529">+11.0%</text>
+      </g>
+      <text class="s" x="210" y="576">Open-PerfectBlend 数据集；吞吐由 EP64/DP64 的 benchmark 数据推算，不是直接实测</text>
+    </svg>
+  </div>
+  <div class="cite">doc/inference_deployment_qa.md:307</div>
+  <aside class="notes">
+    <p>看官方的账。左边是每步平均验几个草稿：定长是五，变长落在三点二到四点四，平均少验三成左右。</p>
+    <p>〔下一步〕中间是平均接受长度，三点三对三点二，几乎没掉。被砍掉的那些，本来大多就过不了。</p>
+    <p>〔下一步〕右边是折算的吞吐。并发十六反而亏一点五个点。文档没解释原因，我的理解是低并发时 GPU 没吃饱，省下的验证换不来多少时间。生产工作点六十左右是正五点四，九十六是正十一。</p>
+    <p>注意这是估算值。另外变长验证依赖运行时耗时和同批的其他请求，要确定性采样就得关掉它。这正好引出下一节。</p>
+  </aside>
+</section>
