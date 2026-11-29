@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>技术分享目录 · Workshops</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f8f7f2;
+      color: #20352f;
+      font: 1rem/1.6 system-ui, sans-serif;
+    }
+    main { max-width: 60rem; margin: 0 auto; padding: clamp(2rem, 6vw, 5rem) 1.5rem; }
+    header { margin-bottom: 2rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.25; }
+    h2 { margin-bottom: .35rem; font-size: 1.5rem; line-height: 1.3; }
+    .label { margin-bottom: .65rem; color: #50675e; font: 600 .85rem/1.5 ui-monospace, monospace; letter-spacing: .08em; }
+    nav { border-top: 2px solid #20352f; }
+    section {
+      display: grid;
+      grid-template-columns: 3fr 2fr;
+      gap: 2rem;
+      align-items: start;
+      padding: 1.5rem 0;
+      border-bottom: 1px solid #bbc8bf;
+    }
+    ul { display: grid; gap: .5rem; margin: 0; padding: 0; list-style: none; }
+    a {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      padding: .6rem .9rem;
+      border: 1px solid #acbeb2;
+      border-radius: .4rem;
+      background: #fff;
+      color: #165944;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    a::after { content: "→" / ""; }
+    a:hover { border-color: currentColor; background: #edf4ec; }
+    a:focus-visible { outline: 3px solid #165944; outline-offset: 2px; }
+    @media (max-width: 42rem) {
+      section { grid-template-columns: 1fr; gap: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="label" lang="en">WORKSHOPS</p>
+      <h1>技术分享目录</h1>
+    </header>
+    <nav aria-label="分享页面">
+      <section>
+        <div>
+          <p class="label">01 / 论文图解</p>
+          <h2 lang="en">Attention Is All You Need</h2>
+          <p>用一个翻译例子，看懂 Transformer 怎样读入原文、选出下一个词。</p>
+        </div>
+        <ul>
+          <li><a href="attention-is-all-u-need/simple.html">简易版 · 10 分钟入门</a></li>
+          <li><a href="attention-is-all-u-need/index.html">深入版 · 完整推理</a></li>
+          <li><a href="attention-is-all-u-need/read-write-pick.html">读 · 写 · 选：流程速查</a></li>
+        </ul>
+      </section>
+      <section>
+        <div>
+          <p class="label">02 / 源码导读</p>
+          <h2 lang="en">DeepInfer</h2>
+          <p>跟着一次推理请求，从调度、预填充一路追到逐词解码。</p>
+        </div>
+        <ul><li><a href="deepinfer/index.html">阅读 DeepInfer 幻灯片</a></li></ul>
+      </section>
+      <section>
+        <div>
+          <p class="label">03 / 工具实践</p>
+          <h2 lang="en">Agent Skills</h2>
+          <p>从需求澄清到方案批注，看 mattpocock/skills、pstack 和 plannotator 怎样配合。</p>
+        </div>
+        <ul><li><a href="skills/index.html">阅读 Agent Skills 幻灯片</a></li></ul>
+      </section>
+    </nav>
+  </main>
+</body>
+</html>
