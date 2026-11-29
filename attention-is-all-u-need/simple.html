@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>注意力就是全部</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow reading column; each idea = one giant headline + one full-width picture + one line of caption. */
+:root {
+  --bg: #F2F3F8;
+  --panel: #FFFFFF;
+  --ink: #171B30;
+  --muted: #5A6080;
+  --line: #CDD1E0;
+  --accent: #D6336C;      /* attention glow */
+  --on-accent: #FFFFFF;
+  --h1: #D6336C; --h2: #1C6FD1; --h3: #2B8A3E;
+  --display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1220; --panel: #181C2E; --ink: #E9EBF4; --muted: #9CA2BE; --line: #2F3552;
+    --accent: #FF6B9A; --on-accent: #1A0710; --h1: #FF6B9A; --h2: #5EA8FF; --h3: #63C77A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1220; --panel: #181C2E; --ink: #E9EBF4; --muted: #9CA2BE; --line: #2F3552;
+  --accent: #FF6B9A; --on-accent: #1A0710; --h1: #FF6B9A; --h2: #5EA8FF; --h3: #63C77A;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.7; }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 48px 96px; }
+
+header.hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; align-items: center; padding-block: 24px 40px; }
+.hero > * { min-width: 0; }
+.eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+h1 { font-family: var(--display); font-weight: 900; font-size: clamp(40px, 7vw, 72px); line-height: 1.12; margin: 12px 0 16px; text-wrap: balance; }
+h1 .en { display: block; font-family: var(--mono); font-weight: 700; font-size: .32em; letter-spacing: .02em; color: var(--accent); margin-bottom: 10px; }
+.lede { font-size: 20px; color: var(--muted); margin: 0; max-width: 28em; }
+.lede b { color: var(--ink); }
+
+section { padding-block: 56px; border-top: 1px solid var(--line); display: grid; gap: 20px; }
+.kicker { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--accent); }
+h2 { font-family: var(--display); font-weight: 900; font-size: clamp(28px, 4.6vw, 44px); line-height: 1.25; margin: 0; text-wrap: balance; }
+h2 em { font-style: normal; color: var(--accent); }
+p.say { margin: 0; font-size: 18px; color: var(--muted); max-width: 36em; }
+p.say b { color: var(--ink); }
+
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; overflow-x: auto; }
+figure.bare { background: none; border: 0; padding: 0; }
+figcaption { font-size: 15px; color: var(--muted); margin-top: 12px; }
+svg.fig { display: block; width: 100%; height: auto; max-width: 100%; min-width: 520px; }
+header.hero svg.fig { min-width: 0; }
+.heads { display: grid; gap: 4px; }
+.heads svg.fig { min-width: 480px; }
+
+/* svg vocabulary */
+.wbox { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.wbox.hl { fill: var(--accent); stroke: var(--accent); }
+.wbox.hl2 { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+.wtxt.on, .vt.on, .small.on { fill: var(--on-accent); }
+.wtxt { fill: var(--ink); font-family: var(--body); font-size: 19px; font-weight: 700; }
+.wtxt.big { font-size: 34px; font-family: var(--display); }
+.wtxt.en { font-family: var(--mono); font-size: 15px; }
+.wtxt.strong { fill: var(--accent); }
+.small, .tag, .step { fill: var(--muted); font-family: var(--body); font-size: 14px; }
+.tag { font-size: 12px; }
+.colh { fill: var(--ink); font-family: var(--body); font-size: 17px; font-weight: 700; }
+.colsub { fill: var(--muted); font-family: var(--mono); font-size: 13px; }
+.cap-in { fill: var(--muted); font-family: var(--body); font-size: 15px; }
+.num { fill: var(--ink); font-family: var(--mono); font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.num.strong { fill: var(--accent); }
+.pct { fill: var(--accent); font-family: var(--mono); font-size: 22px; font-weight: 700; }
+.mk { fill: var(--muted); }
+.mk2 { fill: var(--h2); }
+.loop { stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+.mem { fill: var(--panel); stroke: var(--line); stroke-width: 2; }
+.memdot { fill: var(--accent); }
+.up, .chain { stroke: var(--muted); stroke-width: 2; }
+.arc-a { stroke: var(--accent); }
+.arc-head1 { stroke: var(--h1); } .arc-head2 { stroke: var(--h2); } .arc-head3 { stroke: var(--h3); }
+.wbox.hl-head1 { fill: var(--panel); stroke: var(--h1); stroke-width: 3; }
+.wbox.hl-head2 { fill: var(--panel); stroke: var(--h2); stroke-width: 3; }
+.wbox.hl-head3 { fill: var(--panel); stroke: var(--h3); stroke-width: 3; }
+.hm { fill: var(--accent); }
+.hm-ring { stroke: var(--ink); stroke-width: 2.5; }
+.hm-lab { fill: var(--muted); font-family: var(--body); font-size: 14px; }
+.hm-axis { fill: var(--ink); font-family: var(--body); font-size: 13px; font-weight: 700; }
+.hm-note { fill: var(--muted); font-family: var(--body); font-size: 15px; }
+.card { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.card.q { stroke: var(--ink); stroke-width: 2.5; }
+.card.v { fill: var(--accent); stroke: none; }
+.vt { fill: var(--ink); font-family: var(--body); font-size: 15px; font-weight: 700; }
+.link { stroke: var(--accent); }
+.barbg { fill: var(--bg); }
+.bar { fill: var(--accent); }
+.bar.dim { fill: var(--line); }
+.mix { fill: var(--accent); }
+.seat2 { fill: var(--ink); }
+.seatn2 { fill: var(--bg); font-family: var(--mono); font-size: 13px; font-weight: 700; }
+.seatline { stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 4 4; }
+.dot-wave1 { fill: var(--h1); } .dot-wave2 { fill: var(--h2); } .dot-wave3 { fill: var(--h3); }
+.bag { fill: var(--bg); stroke: var(--muted); stroke-width: 2; stroke-dasharray: 6 5; }
+.wave1, .wave2, .wave3 { stroke-width: 3; }
+.wave1 { stroke: var(--h1); } .wave2 { stroke: var(--h2); } .wave3 { stroke: var(--h3); }
+.plate { fill: var(--panel); stroke: var(--line); stroke-width: 1.5; }
+.tower { fill: var(--panel); stroke: var(--ink); stroke-width: 2; }
+.sub { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.sub.sa { stroke: var(--accent); stroke-width: 2.5; }
+.sub.ca { stroke: var(--h2); stroke-width: 2.5; }
+.subt { fill: var(--ink); font-family: var(--body); font-size: 16px; font-weight: 700; }
+.times { fill: var(--muted); font-family: var(--mono); font-size: 15px; font-weight: 700; }
+.cross { stroke: var(--h2); stroke-width: 3; }
+.crosst { fill: var(--h2); font-family: var(--body); font-size: 14px; font-weight: 700; }
+.tick { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+.tick.on { fill: var(--accent); stroke: var(--accent); }
+.bracket { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 4; }
+.grid { stroke: var(--line); stroke-width: 1; }
+.axis { fill: var(--muted); font-family: var(--mono); font-size: 13px; }
+.blab { fill: var(--muted); font-family: var(--body); font-size: 15px; }
+.blab.strong { fill: var(--ink); font-weight: 700; }
+.spine { stroke: var(--line); stroke-width: 3; }
+.node { fill: var(--panel); stroke: var(--muted); stroke-width: 2.5; }
+.node.first { fill: var(--accent); stroke: var(--accent); }
+.yr { fill: var(--muted); font-family: var(--mono); font-size: 13px; }
+
+.stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.stat { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; min-width: 0; }
+.stat .v { font-family: var(--mono); font-weight: 700; font-size: 30px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 14px; color: var(--muted); }
+.formula { font-family: var(--mono); font-size: 15px; color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; justify-self: start; max-width: 100%; overflow-x: auto; }
+.formula b { color: var(--accent); }
+
+footer { border-top: 1px solid var(--line); padding-top: 28px; color: var(--muted); font-size: 14px; display: grid; gap: 6px; }
+footer a { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 720px) {
+  header.hero { grid-template-columns: 1fr; }
+  .stats { grid-template-columns: 1fr; }
+  section { padding-block: 40px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hm { transition: fill-opacity .2s; }
+}
+
+/* version switch: 简易版 (simple.html), 深入版 (index.html) and 读·写·选 (read-write-pick.html) are separate pages linked from this bar */
+.ver { position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.ver-seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.ver-seg a { font: 700 15px/1 var(--body); color: var(--muted); text-decoration: none; border-radius: 999px; padding: 9px 18px; }
+.ver-seg a small { font-weight: 500; font-size: 12px; margin-left: 6px; }
+.ver-seg a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+@media (max-width: 520px) { .ver-seg a { padding: 9px 12px; } .ver-seg a small { display: none; } }
+</style>
+</head>
+<body>
+
+<nav class="ver" aria-label="版本">
+  <div class="ver-seg">
+    <a href="simple.html" aria-current="page">简易版<small>10 分钟</small></a>
+    <a href="index.html">深入版<small>完整推理</small></a>
+    <a href="read-write-pick.html">读 · 写 · 选<small>流程速查</small></a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+<header class="hero">
+  <div>
+    <div class="eyebrow">2017 · Google · 一篇 15 页的论文</div>
+    <h1><span class="en">Attention Is All You Need</span>注意力<br>就是全部</h1>
+    <p class="lede">它教会电脑：读一句话时，<b>每个词同时看一眼其他所有词</b>，找出谁跟自己最有关。这个设计叫 <b>Transformer</b>，今天的 ChatGPT、Claude 都是在它的基础上发展起来的。</p>
+  </div>
+  <figure class="bare">
+<svg class="fig" viewBox="0 0 470 470" role="img" aria-label="一张 9×9 的格子图：每一行是一个词，它在看哪个词，格子就越亮。“它”这一行最亮的格子在“小狗”。">
+<text class="hm-lab" x="82" y="95.0" text-anchor="end">小狗</text>
+<text class="hm-lab" x="112.0" y="58" text-anchor="middle">小狗</text>
+<rect x="94" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="134" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="174" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="214" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="254" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="294" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="334" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="374" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="414" y="72" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<text class="hm-lab" x="82" y="135.0" text-anchor="end">没有</text>
+<text class="hm-lab" x="152.0" y="58" text-anchor="middle">没有</text>
+<rect x="94" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="134" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="174" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.82"/>
+<rect x="214" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="254" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="294" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="334" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="374" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="414" y="112" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<text class="hm-lab" x="82" y="175.0" text-anchor="end">过</text>
+<text class="hm-lab" x="192.0" y="58" text-anchor="middle">过</text>
+<rect x="94" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="134" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="174" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="214" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.97"/>
+<rect x="254" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="294" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="334" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="374" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="414" y="152" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<text class="hm-lab" x="82" y="215.0" text-anchor="end">马路</text>
+<text class="hm-lab" x="232.0" y="58" text-anchor="middle">马路</text>
+<rect x="94" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="134" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="174" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.74"/>
+<rect x="214" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="254" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="294" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="334" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="374" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="414" y="192" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<text class="hm-lab" x="82" y="255.0" text-anchor="end">因为</text>
+<text class="hm-lab" x="272.0" y="58" text-anchor="middle">因为</text>
+<rect x="94" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="134" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="174" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="214" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="254" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="294" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="334" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="374" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="414" y="232" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<text class="hm-lab" x="82" y="295.0" text-anchor="end">它</text>
+<text class="hm-lab" x="312.0" y="58" text-anchor="middle">它</text>
+<rect x="94" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="1.00"/>
+<rect x="134" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.09"/>
+<rect x="174" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.09"/>
+<rect x="214" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.18"/>
+<rect x="254" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.12"/>
+<rect x="294" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.18"/>
+<rect x="334" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.11"/>
+<rect x="374" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.20"/>
+<rect x="414" y="272" width="36" height="36" rx="6" class="hm" fill-opacity="0.09"/>
+<text class="hm-lab" x="82" y="335.0" text-anchor="end">太</text>
+<text class="hm-lab" x="352.0" y="58" text-anchor="middle">太</text>
+<rect x="94" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="134" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="174" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="214" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="254" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="294" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="334" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="374" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="414" y="312" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<text class="hm-lab" x="82" y="375.0" text-anchor="end">累</text>
+<text class="hm-lab" x="392.0" y="58" text-anchor="middle">累</text>
+<rect x="94" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="134" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="174" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="214" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="254" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="294" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.67"/>
+<rect x="334" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="374" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect x="414" y="352" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<text class="hm-lab" x="82" y="415.0" text-anchor="end">了</text>
+<text class="hm-lab" x="432.0" y="58" text-anchor="middle">了</text>
+<rect x="94" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="134" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="174" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="214" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="254" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="294" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="334" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.06"/>
+<rect x="374" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.29"/>
+<rect x="414" y="392" width="36" height="36" rx="6" class="hm" fill-opacity="0.59"/>
+<rect class="hm-ring" x="90" y="268" width="364" height="44" rx="9" fill="none"/>
+<text class="hm-axis" x="82" y="32" text-anchor="end">谁在看 ↓</text>
+<text class="hm-axis" x="92" y="32">被看的词 →</text>
+<text class="hm-note" x="92" y="460">“它”这一行，最亮的是“小狗”</text>
+</svg>
+  </figure>
+</header>
+
+<section>
+  <div class="kicker">以前</div>
+  <h2>旧方法像<em>传话游戏</em></h2>
+  <figure>
+<svg class="fig" viewBox="0 0 800 250" role="img" aria-label="九个词排成一排，记忆一格一格往后传；“小狗”的信息越传越淡，到“它”时几乎看不见了。">
+<defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs>
+<circle class="mem" cx="56" cy="70" r="26"/>
+<circle class="memdot" cx="56" cy="70" r="12" fill-opacity="1.00"/>
+<line class="up" x1="56" y1="150" x2="56" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="84" y1="70" x2="112" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="142" cy="70" r="26"/>
+<circle class="memdot" cx="142" cy="70" r="12" fill-opacity="0.83"/>
+<line class="up" x1="142" y1="150" x2="142" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="170" y1="70" x2="198" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="228" cy="70" r="26"/>
+<circle class="memdot" cx="228" cy="70" r="12" fill-opacity="0.66"/>
+<line class="up" x1="228" y1="150" x2="228" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="256" y1="70" x2="284" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="314" cy="70" r="26"/>
+<circle class="memdot" cx="314" cy="70" r="12" fill-opacity="0.49"/>
+<line class="up" x1="314" y1="150" x2="314" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="342" y1="70" x2="370" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="400" cy="70" r="26"/>
+<circle class="memdot" cx="400" cy="70" r="12" fill-opacity="0.32"/>
+<line class="up" x1="400" y1="150" x2="400" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="428" y1="70" x2="456" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="486" cy="70" r="26"/>
+<circle class="memdot" cx="486" cy="70" r="12" fill-opacity="0.15"/>
+<line class="up" x1="486" y1="150" x2="486" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="514" y1="70" x2="542" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="572" cy="70" r="26"/>
+<circle class="memdot" cx="572" cy="70" r="12" fill-opacity="0.06"/>
+<line class="up" x1="572" y1="150" x2="572" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="600" y1="70" x2="628" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="658" cy="70" r="26"/>
+<circle class="memdot" cx="658" cy="70" r="12" fill-opacity="0.06"/>
+<line class="up" x1="658" y1="150" x2="658" y2="100" marker-end="url(#ar1)"/>
+<line class="chain" x1="686" y1="70" x2="714" y2="70" marker-end="url(#ar1)"/>
+<circle class="mem" cx="744" cy="70" r="26"/>
+<circle class="memdot" cx="744" cy="70" r="12" fill-opacity="0.06"/>
+<line class="up" x1="744" y1="150" x2="744" y2="100" marker-end="url(#ar1)"/>
+<rect class="wbox hl" x="20.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt on" x="56" y="181.0" text-anchor="middle">小狗</text>
+<rect class="wbox" x="106.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="142" y="181.0" text-anchor="middle">没有</text>
+<rect class="wbox" x="192.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="228" y="181.0" text-anchor="middle">过</text>
+<rect class="wbox" x="278.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="314" y="181.0" text-anchor="middle">马路</text>
+<rect class="wbox" x="364.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="400" y="181.0" text-anchor="middle">因为</text>
+<rect class="wbox hl2" x="450.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="486" y="181.0" text-anchor="middle">它</text>
+<rect class="wbox" x="536.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="572" y="181.0" text-anchor="middle">太</text>
+<rect class="wbox" x="622.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="658" y="181.0" text-anchor="middle">累</text>
+<rect class="wbox" x="708.0" y="152" width="72" height="44" rx="10"/>
+<text class="wtxt" x="744" y="181.0" text-anchor="middle">了</text>
+<text class="cap-in" x="56" y="28" text-anchor="middle">记得很清楚</text>
+<text class="cap-in" x="486" y="28" text-anchor="middle">“小狗”是谁来着？</text>
+<text class="step" x="56" y="226" text-anchor="middle">第 1 步</text>
+<text class="step" x="744" y="226" text-anchor="middle">第 9 步</text>
+</svg>
+    <figcaption>一个词一个词往后传。句子一长，前面的就记不清了；而且必须排队，没法加速。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="kicker">新点子</div>
+  <h2>每个词<em>同时</em>看所有词</h2>
+  <figure>
+<svg class="fig" viewBox="0 -30 800 330" role="img" aria-label="“它”同时连线到所有词，连到“小狗”的线最粗。">
+<path class="arc-a" d="M486 230 Q271.0 -191.2 56 230" stroke-width="16.1" stroke-opacity="1.00" fill="none" stroke-linecap="round"/>
+<path class="arc-a" d="M486 230 Q314.0 -118.95999999999998 142 230" stroke-width="1.2" stroke-opacity="0.29" fill="none" stroke-linecap="round"/>
+<path class="arc-a" d="M486 230 Q357.0 -46.72000000000003 228 230" stroke-width="1.2" stroke-opacity="0.29" fill="none" stroke-linecap="round"/>
+<path class="arc-a" d="M486 230 Q400.0 25.52000000000001 314 230" stroke-width="2.1" stroke-opacity="0.35" fill="none" stroke-linecap="round"/>
+<path class="arc-a" d="M486 230 Q443.0 97.75999999999999 400 230" stroke-width="1.2" stroke-opacity="0.30" fill="none" stroke-linecap="round"/>
+<path class="arc-a" d="M486 230 Q529.0 97.75999999999999 572 230" stroke-width="1.2" stroke-opacity="0.29" fill="none" stroke-linecap="round"/>
+<path class="arc-a" d="M486 230 Q572.0 25.52000000000001 658 230" stroke-width="2.6" stroke-opacity="0.37" fill="none" stroke-linecap="round"/>
+<path class="arc-a" d="M486 230 Q615.0 -46.72000000000003 744 230" stroke-width="1.2" stroke-opacity="0.27" fill="none" stroke-linecap="round"/>
+<rect class="wbox hl" x="20.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt on" x="56" y="261.0" text-anchor="middle">小狗</text>
+<rect class="wbox" x="106.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="142" y="261.0" text-anchor="middle">没有</text>
+<rect class="wbox" x="192.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="228" y="261.0" text-anchor="middle">过</text>
+<rect class="wbox" x="278.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="314" y="261.0" text-anchor="middle">马路</text>
+<rect class="wbox" x="364.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="400" y="261.0" text-anchor="middle">因为</text>
+<rect class="wbox hl2" x="450.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="486" y="261.0" text-anchor="middle">它</text>
+<rect class="wbox" x="536.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="572" y="261.0" text-anchor="middle">太</text>
+<rect class="wbox" x="622.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="658" y="261.0" text-anchor="middle">累</text>
+<rect class="wbox" x="708.0" y="232" width="72" height="44" rx="10"/>
+<text class="wtxt" x="744" y="261.0" text-anchor="middle">了</text>
+<text class="pct" x="271.0" y="3.3" text-anchor="middle">62%</text>
+</svg>
+    <figcaption>“它”指的是谁？“它”一眼扫过整句话，发现和“小狗”最相关。线越粗 = 越注意。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="kicker">怎么“看”</div>
+  <h2>提问、对标签、<em>按比例混合</em></h2>
+  <figure>
+<svg class="fig" viewBox="0 0 900 380" role="img" aria-label="“它”拿着一张问题卡片，去和每个词的标签比对；匹配度最高的是“小狗”，于是“它”的新含义大部分来自“小狗”。">
+<defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs>
+<text class="colh" x="110" y="22" text-anchor="middle">① 提问</text>
+<text class="colsub" x="110" y="40" text-anchor="middle">Query</text>
+<text class="colh" x="360" y="22" text-anchor="middle">② 标签</text>
+<text class="colsub" x="360" y="40" text-anchor="middle">Key</text>
+<text class="colh" x="535" y="22" text-anchor="middle">③ 匹配度</text>
+<text class="colh" x="700" y="22" text-anchor="middle">④ 内容</text>
+<text class="colsub" x="700" y="40" text-anchor="middle">Value</text>
+<text class="colh" x="830" y="22" text-anchor="middle">⑤ 混合</text>
+<rect class="card q" x="30" y="140" width="160" height="110" rx="14"/>
+<text class="wtxt big" x="110" y="182" text-anchor="middle">它</text>
+<text class="small" x="110" y="212" text-anchor="middle">“我指的是</text>
+<text class="small" x="110" y="232" text-anchor="middle">哪个动物？”</text>
+<path class="link" d="M190 195 C250 195 250 70 290 70" fill="none" stroke-width="4.7" stroke-opacity="1.00"/>
+<rect class="card k" x="290" y="46" width="140" height="48" rx="10"/>
+<text class="wtxt" x="330" y="77" text-anchor="middle" style="font-size:19px">小狗</text>
+<text class="tag" x="395" y="75" text-anchor="middle">动物</text>
+<rect class="barbg" x="470" y="60" width="120" height="20" rx="5"/>
+<rect class="bar" x="470" y="60" width="74.4" height="20" rx="5"/>
+<text class="num" x="600" y="75">62%</text>
+<rect class="card v" x="660" y="50" width="80" height="40" rx="8" fill-opacity="1.00"/>
+<text class="vt on" x="700" y="76" text-anchor="middle">小狗</text>
+<line class="link" x1="742" y1="70" x2="790" y2="190" stroke-width="4.7" stroke-opacity="1.00"/>
+<path class="link" d="M190 195 C250 195 250 150 290 150" fill="none" stroke-width="1.6" stroke-opacity="0.41"/>
+<rect class="card k" x="290" y="126" width="140" height="48" rx="10"/>
+<text class="wtxt" x="330" y="157" text-anchor="middle" style="font-size:19px">累</text>
+<text class="tag" x="395" y="155" text-anchor="middle">状态</text>
+<rect class="barbg" x="470" y="140" width="120" height="20" rx="5"/>
+<rect class="bar" x="470" y="140" width="12.0" height="20" rx="5"/>
+<text class="num" x="600" y="155">10%</text>
+<rect class="card v" x="660" y="130" width="80" height="40" rx="8" fill-opacity="0.29"/>
+<text class="vt" x="700" y="156" text-anchor="middle">累</text>
+<line class="link" x1="742" y1="150" x2="790" y2="190" stroke-width="1.6" stroke-opacity="0.41"/>
+<path class="link" d="M190 195 C250 195 250 230 290 230" fill="none" stroke-width="1.5" stroke-opacity="0.39"/>
+<rect class="card k" x="290" y="206" width="140" height="48" rx="10"/>
+<text class="wtxt" x="330" y="237" text-anchor="middle" style="font-size:19px">马路</text>
+<text class="tag" x="395" y="235" text-anchor="middle">地点</text>
+<rect class="barbg" x="470" y="220" width="120" height="20" rx="5"/>
+<rect class="bar" x="470" y="220" width="9.6" height="20" rx="5"/>
+<text class="num" x="600" y="235">8%</text>
+<rect class="card v" x="660" y="210" width="80" height="40" rx="8" fill-opacity="0.26"/>
+<text class="vt" x="700" y="236" text-anchor="middle">马路</text>
+<line class="link" x1="742" y1="230" x2="790" y2="190" stroke-width="1.5" stroke-opacity="0.39"/>
+<path class="link" d="M190 195 C250 195 250 310 290 310" fill="none" stroke-width="2.2" stroke-opacity="0.53"/>
+<rect class="card k" x="290" y="286" width="140" height="48" rx="10"/>
+<text class="wtxt" x="330" y="317" text-anchor="middle" style="font-size:17px">其他词</text>
+<text class="tag" x="395" y="315" text-anchor="middle">……</text>
+<rect class="barbg" x="470" y="300" width="120" height="20" rx="5"/>
+<rect class="bar" x="470" y="300" width="24.0" height="20" rx="5"/>
+<text class="num" x="600" y="315">20%</text>
+<rect class="card v" x="660" y="290" width="80" height="40" rx="8" fill-opacity="0.42"/>
+<text class="vt" x="700" y="316" text-anchor="middle">其他词</text>
+<line class="link" x1="742" y1="310" x2="790" y2="190" stroke-width="2.2" stroke-opacity="0.53"/>
+<circle class="mix" cx="830" cy="190" r="40"/>
+<text class="wtxt big" x="830" y="199" text-anchor="middle" style="fill:var(--on-accent)">它</text>
+<text class="small" x="830" y="254" text-anchor="middle">≈ 小狗</text>
+</svg>
+    <figcaption>像在图书馆找书：拿着问题去对每本书的标签，越对得上，就越多地拿走那本书的内容。</figcaption>
+  </figure>
+  <div class="formula">论文里的写法：<b>softmax</b>( Q·Kᵀ / √d<sub>k</sub> ) · V</div>
+</section>
+
+<section>
+  <div class="kicker">多头注意力</div>
+  <h2>好几双眼睛，<em>各看各的</em></h2>
+  <figure>
+    <div class="heads">
+<svg class="fig head" viewBox="0 0 740 190" role="img" aria-label="1 号头：“它”是谁？">
+<text class="colh" x="10" y="26">1 号头：“它”是谁？</text>
+<path class="arc-head1" d="M450 136 Q250.0 -52.0 50 136" stroke-width="9.6" stroke-opacity="1.00" fill="none" stroke-linecap="round"/>
+<path class="arc-head1" d="M450 136 Q370.0 24.799999999999997 290 136" stroke-width="1.5" stroke-opacity="0.33" fill="none" stroke-linecap="round"/>
+<path class="arc-head1" d="M450 136 Q530.0 24.799999999999997 610 136" stroke-width="1.5" stroke-opacity="0.31" fill="none" stroke-linecap="round"/>
+<rect class="wbox" x="18.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="50" y="165.0" text-anchor="middle">小狗</text>
+<rect class="wbox" x="98.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="130" y="165.0" text-anchor="middle">没有</text>
+<rect class="wbox" x="178.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="210" y="165.0" text-anchor="middle">过</text>
+<rect class="wbox" x="258.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="290" y="165.0" text-anchor="middle">马路</text>
+<rect class="wbox" x="338.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="370" y="165.0" text-anchor="middle">因为</text>
+<rect class="wbox hl-head1" x="418.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="450" y="165.0" text-anchor="middle">它</text>
+<rect class="wbox" x="498.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="530" y="165.0" text-anchor="middle">太</text>
+<rect class="wbox" x="578.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="610" y="165.0" text-anchor="middle">累</text>
+<rect class="wbox" x="658.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="690" y="165.0" text-anchor="middle">了</text>
+</svg>
+<svg class="fig head" viewBox="0 0 740 190" role="img" aria-label="2 号头：“它”怎么了？">
+<text class="colh" x="10" y="26">2 号头：“它”怎么了？</text>
+<path class="arc-head2" d="M450 136 Q530.0 24.799999999999997 610 136" stroke-width="8.4" stroke-opacity="1.00" fill="none" stroke-linecap="round"/>
+<path class="arc-head2" d="M450 136 Q490.0 50.400000000000006 530 136" stroke-width="2.4" stroke-opacity="0.46" fill="none" stroke-linecap="round"/>
+<path class="arc-head2" d="M450 136 Q250.0 -52.0 50 136" stroke-width="1.5" stroke-opacity="0.31" fill="none" stroke-linecap="round"/>
+<rect class="wbox" x="18.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="50" y="165.0" text-anchor="middle">小狗</text>
+<rect class="wbox" x="98.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="130" y="165.0" text-anchor="middle">没有</text>
+<rect class="wbox" x="178.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="210" y="165.0" text-anchor="middle">过</text>
+<rect class="wbox" x="258.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="290" y="165.0" text-anchor="middle">马路</text>
+<rect class="wbox" x="338.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="370" y="165.0" text-anchor="middle">因为</text>
+<rect class="wbox hl-head2" x="418.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="450" y="165.0" text-anchor="middle">它</text>
+<rect class="wbox" x="498.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="530" y="165.0" text-anchor="middle">太</text>
+<rect class="wbox" x="578.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="610" y="165.0" text-anchor="middle">累</text>
+<rect class="wbox" x="658.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="690" y="165.0" text-anchor="middle">了</text>
+</svg>
+<svg class="fig head" viewBox="0 0 740 190" role="img" aria-label="3 号头：“过”什么？">
+<text class="colh" x="10" y="26">3 号头：“过”什么？</text>
+<path class="arc-head3" d="M210 136 Q250.0 50.400000000000006 290 136" stroke-width="9.6" stroke-opacity="1.00" fill="none" stroke-linecap="round"/>
+<path class="arc-head3" d="M210 136 Q170.0 50.400000000000006 130 136" stroke-width="1.5" stroke-opacity="0.36" fill="none" stroke-linecap="round"/>
+<rect class="wbox" x="18.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="50" y="165.0" text-anchor="middle">小狗</text>
+<rect class="wbox" x="98.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="130" y="165.0" text-anchor="middle">没有</text>
+<rect class="wbox hl-head3" x="178.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="210" y="165.0" text-anchor="middle">过</text>
+<rect class="wbox" x="258.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="290" y="165.0" text-anchor="middle">马路</text>
+<rect class="wbox" x="338.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="370" y="165.0" text-anchor="middle">因为</text>
+<rect class="wbox" x="418.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="450" y="165.0" text-anchor="middle">它</text>
+<rect class="wbox" x="498.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="530" y="165.0" text-anchor="middle">太</text>
+<rect class="wbox" x="578.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="610" y="165.0" text-anchor="middle">累</text>
+<rect class="wbox" x="658.0" y="138" width="64" height="40" rx="10"/>
+<text class="wtxt" x="690" y="165.0" text-anchor="middle">了</text>
+</svg>
+    </div>
+    <figcaption>一双眼睛只能盯一件事。论文用了 8 个“头”同时看，各自关心不同的关系，最后把看到的拼起来。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="kicker">位置编码</div>
+  <h2>大家一起看，就得<em>贴座位号</em></h2>
+  <figure>
+<svg class="fig" viewBox="0 0 800 380" role="img" aria-label="“狗咬人”和“人咬狗”倒进同一个袋子，看起来一模一样；给每个字贴上座位号后就能分清。座位号像一只有几根指针的钟，每个座位上几根指针的角度组合都不一样。">
+<defs><marker id="ar3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk"/></marker></defs>
+<text class="colh" x="40" y="26">不贴座位号</text>
+<rect class="wbox hl" x="40" y="50" width="52" height="44" rx="10"/>
+<text class="wtxt on" x="66" y="79" text-anchor="middle">狗</text>
+<rect class="wbox" x="102" y="50" width="52" height="44" rx="10"/>
+<text class="wtxt" x="128" y="79" text-anchor="middle">咬</text>
+<rect class="wbox" x="164" y="50" width="52" height="44" rx="10"/>
+<text class="wtxt" x="190" y="79" text-anchor="middle">人</text>
+<rect class="wbox" x="40" y="130" width="52" height="44" rx="10"/>
+<text class="wtxt" x="66" y="159" text-anchor="middle">人</text>
+<rect class="wbox" x="102" y="130" width="52" height="44" rx="10"/>
+<text class="wtxt" x="128" y="159" text-anchor="middle">咬</text>
+<rect class="wbox hl" x="164" y="130" width="52" height="44" rx="10"/>
+<text class="wtxt on" x="190" y="159" text-anchor="middle">狗</text>
+<line class="chain" x1="230" y1="72" x2="288" y2="108" marker-end="url(#ar3)"/>
+<line class="chain" x1="230" y1="152" x2="288" y2="124" marker-end="url(#ar3)"/>
+<ellipse class="bag" cx="345" cy="116" rx="52" ry="44"/>
+<text class="wtxt" x="345" y="110" text-anchor="middle">狗 咬 人</text>
+<text class="small" x="345" y="134" text-anchor="middle">分不清！</text>
+<text class="colh" x="460" y="26">贴上座位号</text>
+<rect class="wbox hl" x="460" y="50" width="52" height="44" rx="10"/>
+<text class="wtxt on" x="486" y="79" text-anchor="middle">狗</text>
+<circle class="seat2" cx="508" cy="54" r="12"/>
+<text class="seatn2" x="508" y="59" text-anchor="middle">1</text>
+<rect class="wbox" x="522" y="50" width="52" height="44" rx="10"/>
+<text class="wtxt" x="548" y="79" text-anchor="middle">咬</text>
+<circle class="seat2" cx="570" cy="54" r="12"/>
+<text class="seatn2" x="570" y="59" text-anchor="middle">2</text>
+<rect class="wbox" x="584" y="50" width="52" height="44" rx="10"/>
+<text class="wtxt" x="610" y="79" text-anchor="middle">人</text>
+<circle class="seat2" cx="632" cy="54" r="12"/>
+<text class="seatn2" x="632" y="59" text-anchor="middle">3</text>
+<text class="small" x="660" y="79">狗在 1 号 → 狗咬人</text>
+<rect class="wbox" x="460" y="130" width="52" height="44" rx="10"/>
+<text class="wtxt" x="486" y="159" text-anchor="middle">人</text>
+<circle class="seat2" cx="508" cy="134" r="12"/>
+<text class="seatn2" x="508" y="139" text-anchor="middle">1</text>
+<rect class="wbox" x="522" y="130" width="52" height="44" rx="10"/>
+<text class="wtxt" x="548" y="159" text-anchor="middle">咬</text>
+<circle class="seat2" cx="570" cy="134" r="12"/>
+<text class="seatn2" x="570" y="139" text-anchor="middle">2</text>
+<rect class="wbox hl" x="584" y="130" width="52" height="44" rx="10"/>
+<text class="wtxt on" x="610" y="159" text-anchor="middle">狗</text>
+<circle class="seat2" cx="632" cy="134" r="12"/>
+<text class="seatn2" x="632" y="139" text-anchor="middle">3</text>
+<text class="small" x="660" y="159">狗在 3 号 → 人咬狗</text>
+<text class="colh" x="40" y="222">座位号怎么来？像一只有几根指针的钟</text>
+<line class="wave1" x1="40" y1="268" x2="66" y2="268" style="stroke-width:3;stroke-linecap:round"/>
+<text class="small" x="76" y="273">秒针 转得快</text>
+<line class="wave2" x1="40" y1="298" x2="66" y2="298" style="stroke-width:4;stroke-linecap:round"/>
+<text class="small" x="76" y="303">分针</text>
+<line class="wave3" x1="40" y1="328" x2="66" y2="328" style="stroke-width:6;stroke-linecap:round"/>
+<text class="small" x="76" y="333">时针 转得慢</text>
+<circle class="grid" cx="320" cy="300" r="46" fill="none" style="stroke-width:2"/>
+<line class="grid" x1="320.0" y1="264.0" x2="320.0" y2="254.0"/>
+<line class="grid" x1="340.0" y1="265.4" x2="343.0" y2="260.2"/>
+<line class="grid" x1="354.6" y1="280.0" x2="359.8" y2="277.0"/>
+<line class="grid" x1="356.0" y1="300.0" x2="366.0" y2="300.0"/>
+<line class="grid" x1="354.6" y1="320.0" x2="359.8" y2="323.0"/>
+<line class="grid" x1="340.0" y1="334.6" x2="343.0" y2="339.8"/>
+<line class="grid" x1="320.0" y1="336.0" x2="320.0" y2="346.0"/>
+<line class="grid" x1="300.0" y1="334.6" x2="297.0" y2="339.8"/>
+<line class="grid" x1="285.4" y1="320.0" x2="280.2" y2="323.0"/>
+<line class="grid" x1="284.0" y1="300.0" x2="274.0" y2="300.0"/>
+<line class="grid" x1="285.4" y1="280.0" x2="280.2" y2="277.0"/>
+<line class="grid" x1="300.0" y1="265.4" x2="297.0" y2="260.2"/>
+<line class="wave3" x1="320" y1="300" x2="322.2" y2="278.1" style="stroke-width:6;stroke-linecap:round"/>
+<line class="wave2" x1="320" y1="300" x2="330.6" y2="270.9" style="stroke-width:4;stroke-linecap:round"/>
+<line class="wave1" x1="320" y1="300" x2="353.7" y2="278.4" style="stroke-width:3;stroke-linecap:round"/>
+<circle class="seat2" cx="320" cy="300" r="4"/>
+<circle class="seat2" cx="320" cy="364" r="12"/>
+<text class="seatn2" x="320" y="369" text-anchor="middle">1</text>
+<circle class="grid" cx="500" cy="300" r="46" fill="none" style="stroke-width:2"/>
+<line class="grid" x1="500.0" y1="264.0" x2="500.0" y2="254.0"/>
+<line class="grid" x1="520.0" y1="265.4" x2="523.0" y2="260.2"/>
+<line class="grid" x1="534.6" y1="280.0" x2="539.8" y2="277.0"/>
+<line class="grid" x1="536.0" y1="300.0" x2="546.0" y2="300.0"/>
+<line class="grid" x1="534.6" y1="320.0" x2="539.8" y2="323.0"/>
+<line class="grid" x1="520.0" y1="334.6" x2="523.0" y2="339.8"/>
+<line class="grid" x1="500.0" y1="336.0" x2="500.0" y2="346.0"/>
+<line class="grid" x1="480.0" y1="334.6" x2="477.0" y2="339.8"/>
+<line class="grid" x1="465.4" y1="320.0" x2="460.2" y2="323.0"/>
+<line class="grid" x1="464.0" y1="300.0" x2="454.0" y2="300.0"/>
+<line class="grid" x1="465.4" y1="280.0" x2="460.2" y2="277.0"/>
+<line class="grid" x1="480.0" y1="265.4" x2="477.0" y2="260.2"/>
+<line class="wave3" x1="500" y1="300" x2="504.4" y2="278.4" style="stroke-width:6;stroke-linecap:round"/>
+<line class="wave2" x1="500" y1="300" x2="520.0" y2="276.3" style="stroke-width:4;stroke-linecap:round"/>
+<line class="wave1" x1="500" y1="300" x2="536.4" y2="316.6" style="stroke-width:3;stroke-linecap:round"/>
+<circle class="seat2" cx="500" cy="300" r="4"/>
+<circle class="seat2" cx="500" cy="364" r="12"/>
+<text class="seatn2" x="500" y="369" text-anchor="middle">2</text>
+<circle class="grid" cx="680" cy="300" r="46" fill="none" style="stroke-width:2"/>
+<line class="grid" x1="680.0" y1="264.0" x2="680.0" y2="254.0"/>
+<line class="grid" x1="700.0" y1="265.4" x2="703.0" y2="260.2"/>
+<line class="grid" x1="714.6" y1="280.0" x2="719.8" y2="277.0"/>
+<line class="grid" x1="716.0" y1="300.0" x2="726.0" y2="300.0"/>
+<line class="grid" x1="714.6" y1="320.0" x2="719.8" y2="323.0"/>
+<line class="grid" x1="700.0" y1="334.6" x2="703.0" y2="339.8"/>
+<line class="grid" x1="680.0" y1="336.0" x2="680.0" y2="346.0"/>
+<line class="grid" x1="660.0" y1="334.6" x2="657.0" y2="339.8"/>
+<line class="grid" x1="645.4" y1="320.0" x2="640.2" y2="323.0"/>
+<line class="grid" x1="644.0" y1="300.0" x2="634.0" y2="300.0"/>
+<line class="grid" x1="645.4" y1="280.0" x2="640.2" y2="277.0"/>
+<line class="grid" x1="660.0" y1="265.4" x2="657.0" y2="260.2"/>
+<line class="wave3" x1="680" y1="300" x2="686.5" y2="279.0" style="stroke-width:6;stroke-linecap:round"/>
+<line class="wave2" x1="680" y1="300" x2="706.9" y2="284.6" style="stroke-width:4;stroke-linecap:round"/>
+<line class="wave1" x1="680" y1="300" x2="685.6" y2="339.6" style="stroke-width:3;stroke-linecap:round"/>
+<circle class="seat2" cx="680" cy="300" r="4"/>
+<circle class="seat2" cx="680" cy="364" r="12"/>
+<text class="seatn2" x="680" y="369" text-anchor="middle">3</text>
+</svg>
+    <figcaption>同时看所有词，顺序就丢了。所以给每个位置一个座位号，像一只有几根指针的钟：每根转速不同，几根指针的角度合起来，每个座位都独一无二。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="kicker">整台机器</div>
+  <h2>一边<em>读懂</em>，一边<em>写出</em></h2>
+  <figure>
+<svg class="fig" viewBox="0 0 960 520" role="img" aria-label="左边是编码器，一次读懂整句英文；右边是解码器，看着已写好的德文词和读懂的内容，写出下一个词。两边各叠 6 层。">
+<defs><marker id="ar4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk"/></marker><marker id="ar5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" class="mk2"/></marker></defs>
+<text class="colh" x="170" y="24" text-anchor="middle">编码器</text>
+<text class="colsub" x="170" y="44" text-anchor="middle">负责读懂</text>
+<rect class="plate" x="70" y="66" width="260" height="172" rx="14"/>
+<rect class="plate" x="64" y="72" width="260" height="172" rx="14"/>
+<rect class="plate" x="58" y="78" width="260" height="172" rx="14"/>
+<rect class="plate" x="52" y="84" width="260" height="172" rx="14"/>
+<rect class="plate" x="46" y="90" width="260" height="172" rx="14"/>
+<rect class="tower" x="40" y="96" width="260" height="172" rx="14"/>
+<rect class="sub sa" x="60" y="116" width="220" height="42" rx="9"/>
+<text class="subt" x="170" y="143" text-anchor="middle">词和词互相看</text>
+<rect class="sub ff" x="60" y="172" width="220" height="42" rx="9"/>
+<text class="subt" x="170" y="199" text-anchor="middle">再消化一下</text>
+<text class="times" x="290" y="256" text-anchor="end">× 6 层</text>
+<text class="colh" x="650" y="24" text-anchor="middle">解码器</text>
+<text class="colsub" x="650" y="44" text-anchor="middle">负责写出</text>
+<rect class="plate" x="550" y="66" width="260" height="228" rx="14"/>
+<rect class="plate" x="544" y="72" width="260" height="228" rx="14"/>
+<rect class="plate" x="538" y="78" width="260" height="228" rx="14"/>
+<rect class="plate" x="532" y="84" width="260" height="228" rx="14"/>
+<rect class="plate" x="526" y="90" width="260" height="228" rx="14"/>
+<rect class="tower" x="520" y="96" width="260" height="228" rx="14"/>
+<rect class="sub sa" x="540" y="116" width="220" height="42" rx="9"/>
+<text class="subt" x="650" y="143" text-anchor="middle">看已写好的词</text>
+<rect class="sub ca" x="540" y="172" width="220" height="42" rx="9"/>
+<text class="subt" x="650" y="199" text-anchor="middle">回头看原文</text>
+<rect class="sub ff" x="540" y="228" width="220" height="42" rx="9"/>
+<text class="subt" x="650" y="255" text-anchor="middle">再消化一下</text>
+<text class="times" x="770" y="312" text-anchor="end">× 6 层</text>
+<path class="cross" d="M300 136 C410 136 410 193 536 193" fill="none" marker-end="url(#ar5)"/>
+<text class="crosst" x="410" y="126" text-anchor="middle">读懂的内容</text>
+<line class="chain" x1="170" y1="420" x2="170" y2="274" marker-end="url(#ar4)"/>
+<rect class="wbox" x="48" y="428" width="56" height="38" rx="9"/>
+<text class="wtxt en" x="76" y="453" text-anchor="middle">The</text>
+<rect class="wbox" x="110" y="428" width="56" height="38" rx="9"/>
+<text class="wtxt en" x="138" y="453" text-anchor="middle">cat</text>
+<rect class="wbox" x="172" y="428" width="56" height="38" rx="9"/>
+<text class="wtxt en" x="200" y="453" text-anchor="middle">is</text>
+<rect class="wbox" x="234" y="428" width="56" height="38" rx="9"/>
+<text class="wtxt en" x="262" y="453" text-anchor="middle">tired</text>
+<text class="small" x="170" y="496" text-anchor="middle">英文原句（一次全部读入）</text>
+<line class="chain" x1="650" y1="420" x2="650" y2="330" marker-end="url(#ar4)"/>
+<rect class="wbox" x="548" y="428" width="64" height="38" rx="9"/>
+<text class="wtxt en" x="580" y="453" text-anchor="middle">Die</text>
+<rect class="wbox" x="618" y="428" width="64" height="38" rx="9"/>
+<text class="wtxt en" x="650" y="453" text-anchor="middle">Katze</text>
+<rect class="wbox" x="688" y="428" width="64" height="38" rx="9"/>
+<text class="wtxt en" x="720" y="453" text-anchor="middle">ist</text>
+<text class="small" x="650" y="496" text-anchor="middle">已经写好的德文词</text>
+<line class="chain" x1="812" y1="196" x2="846" y2="196" marker-end="url(#ar4)"/>
+<rect class="wbox hl" x="852" y="176" width="80" height="40" rx="9"/>
+<text class="wtxt en on" x="892" y="202" text-anchor="middle">müde</text>
+<text class="small" x="892" y="164" text-anchor="middle">下一个词</text>
+<path class="loop" d="M932 206 C955 316 900 410 758 447" fill="none" marker-end="url(#ar4)"/>
+<text class="small" x="790" y="482">写完放回去，接着写</text>
+</svg>
+    <figcaption>论文拿翻译做实验：英文进，德文出。左边一次读懂整句英文；右边看着已写好的词，再回头看原文，写出下一个词。</figcaption>
+  </figure>
+</section>
+
+<section>
+  <div class="kicker">结果</div>
+  <h2>更<em>快</em>，也更<em>准</em></h2>
+  <figure>
+<svg class="fig" viewBox="0 0 800 230" role="img" aria-label="旧方法要排队算 9 步；Transformer 9 个词一起算，一步完成。">
+<text class="colh" x="20" y="36">旧方法：排队</text>
+<rect class="tick" x="224" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="250" y="37" text-anchor="middle">小狗</text>
+<rect class="tick" x="286" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="312" y="37" text-anchor="middle">没有</text>
+<rect class="tick" x="348" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="374" y="37" text-anchor="middle">过</text>
+<rect class="tick" x="410" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="436" y="37" text-anchor="middle">马路</text>
+<rect class="tick" x="472" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="498" y="37" text-anchor="middle">因为</text>
+<rect class="tick" x="534" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="560" y="37" text-anchor="middle">它</text>
+<rect class="tick" x="596" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="622" y="37" text-anchor="middle">太</text>
+<rect class="tick" x="658" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="684" y="37" text-anchor="middle">累</text>
+<rect class="tick" x="720" y="14" width="52" height="34" rx="7"/>
+<text class="small" x="746" y="37" text-anchor="middle">了</text>
+<text class="num" x="224" y="74">⏱ 9 步</text>
+<text class="colh" x="20" y="142">新方法：一起上</text>
+<rect class="tick on" x="224" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="250" y="143" text-anchor="middle">小狗</text>
+<rect class="tick on" x="286" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="312" y="143" text-anchor="middle">没有</text>
+<rect class="tick on" x="348" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="374" y="143" text-anchor="middle">过</text>
+<rect class="tick on" x="410" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="436" y="143" text-anchor="middle">马路</text>
+<rect class="tick on" x="472" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="498" y="143" text-anchor="middle">因为</text>
+<rect class="tick on" x="534" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="560" y="143" text-anchor="middle">它</text>
+<rect class="tick on" x="596" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="622" y="143" text-anchor="middle">太</text>
+<rect class="tick on" x="658" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="684" y="143" text-anchor="middle">累</text>
+<rect class="tick on" x="720" y="120" width="52" height="34" rx="7"/>
+<text class="small on" x="746" y="143" text-anchor="middle">了</text>
+<rect class="bracket" x="220" y="114" width="562" height="46" rx="10" fill="none"/>
+<text class="num" x="224" y="186">⏱ 1 步（显卡最擅长同时干很多事）</text>
+</svg>
+    <figcaption>不用排队，显卡可以同时算所有词，所以训练快得多。</figcaption>
+  </figure>
+  <figure>
+<svg class="fig" viewBox="0 0 760 190" role="img" aria-label="英译德翻译得分：以前最好的 26.36，Transformer 28.4。">
+<line class="grid" x1="160.0" y1="14" x2="160.0" y2="140"/>
+<text class="axis" x="160.0" y="160" text-anchor="middle">0</text>
+<line class="grid" x1="340.0" y1="14" x2="340.0" y2="140"/>
+<text class="axis" x="340.0" y="160" text-anchor="middle">10</text>
+<line class="grid" x1="520.0" y1="14" x2="520.0" y2="140"/>
+<text class="axis" x="520.0" y="160" text-anchor="middle">20</text>
+<line class="grid" x1="700.0" y1="14" x2="700.0" y2="140"/>
+<text class="axis" x="700.0" y="160" text-anchor="middle">30</text>
+<text class="blab" x="148" y="51" text-anchor="end">以前最好的</text>
+<rect class="bar dim" x="160" y="30" width="474.5" height="32" rx="6"/>
+<text class="num" x="644.5" y="52">26.36</text>
+<text class="blab strong" x="148" y="109" text-anchor="end">Transformer</text>
+<rect class="bar" x="160" y="88" width="511.2" height="32" rx="6"/>
+<text class="num strong" x="681.2" y="110">28.4</text>
+<text class="axis" x="700" y="182" text-anchor="end">翻译得分（BLEU：和人工翻译有多像，越高越好）</text>
+</svg>
+    <figcaption>2014 年英译德翻译比赛的数据，比以前最好的还高 2 分。</figcaption>
+  </figure>
+  <div class="stats">
+    <div class="stat"><div class="v">41.8</div><div class="l">英译法也是当时第一</div></div>
+    <div class="stat"><div class="v">3.5 天</div><div class="l">大模型训练时间（8 块显卡）</div></div>
+  </div>
+</section>
+
+<section>
+  <div class="kicker">后来</div>
+  <h2>后来的模型家族<em>基于 Transformer 发展起来</em></h2>
+  <figure>
+<svg class="fig" viewBox="0 0 860 240" role="img" aria-label="GPT、BERT、ChatGPT、Claude 等模型在 2017 年的 Transformer 基础上发展起来。">
+<line class="spine" x1="60" y1="120" x2="820" y2="120"/>
+<circle class="node first" cx="80" cy="120" r="16"/>
+<line class="grid" x1="80" y1="104" x2="80" y2="86"/>
+<text class="yr" x="80" y="38" text-anchor="middle">2017</text>
+<text class="wtxt strong" x="80" y="60" text-anchor="middle">Transformer</text>
+<text class="small" x="80" y="80" text-anchor="middle">本论文</text>
+<circle class="node" cx="225" cy="120" r="10"/>
+<line class="grid" x1="225" y1="130" x2="225" y2="150"/>
+<text class="yr" x="225" y="176" text-anchor="middle">2018</text>
+<text class="wtxt" x="225" y="200" text-anchor="middle">GPT</text>
+<text class="small" x="225" y="220" text-anchor="middle">会写文字</text>
+<circle class="node" cx="370" cy="120" r="10"/>
+<line class="grid" x1="370" y1="110" x2="370" y2="86"/>
+<text class="yr" x="370" y="38" text-anchor="middle">2018</text>
+<text class="wtxt" x="370" y="60" text-anchor="middle">BERT</text>
+<text class="small" x="370" y="80" text-anchor="middle">会读懂文字</text>
+<circle class="node" cx="515" cy="120" r="10"/>
+<line class="grid" x1="515" y1="130" x2="515" y2="150"/>
+<text class="yr" x="515" y="176" text-anchor="middle">2020</text>
+<text class="wtxt" x="515" y="200" text-anchor="middle">GPT-3</text>
+<text class="small" x="515" y="220" text-anchor="middle">大很多</text>
+<circle class="node" cx="660" cy="120" r="10"/>
+<line class="grid" x1="660" y1="110" x2="660" y2="86"/>
+<text class="yr" x="660" y="38" text-anchor="middle">2022</text>
+<text class="wtxt" x="660" y="60" text-anchor="middle">ChatGPT</text>
+<text class="small" x="660" y="80" text-anchor="middle">会聊天</text>
+<circle class="node" cx="805" cy="120" r="10"/>
+<line class="grid" x1="805" y1="130" x2="805" y2="150"/>
+<text class="yr" x="805" y="176" text-anchor="middle">2023</text>
+<text class="wtxt" x="805" y="200" text-anchor="middle">Claude 等</text>
+<text class="small" x="805" y="220" text-anchor="middle">你正在用的</text>
+</svg>
+    <figcaption>GPT 里的 “T”，就是 Transformer。</figcaption>
+  </figure>
+</section>
+
+<footer>
+  <div>一句话记住它：<b>不排队，大家同时互相看，看谁和自己最有关。</b></div>
+  <div>原文：Vaswani 等，<a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a>，NeurIPS 2017。图中的注意力比例是为了说明而画的示意。</div>
+</footer>
+
+</div>
+</body>
+</html>

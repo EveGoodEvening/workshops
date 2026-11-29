@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>注意力就是全部</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* 布局：单栏阅读流；顶部口诀 → 全景图 → 三段（读/写/选）按站点展开 → 包装 → 训练 vs 生成 → 自测。
+   色板、字体和版式与 index.html / simple.html 一致；三种颜色只编码"读/写/选"三个阶段（读 = 蓝，写 = 绿，选 = 强调色）。 */
+:root {
+  --bg: #F2F3F8;
+  --panel: #FFFFFF;
+  --ink: #171B30;
+  --muted: #5A6080;
+  --line: #CDD1E0;
+  --accent: #D6336C;
+  --on-accent: #FFFFFF;
+  --h1: #D6336C; --h2: #1C6FD1; --h3: #2B8A3E;
+  --display: "Noto Serif SC", "Songti SC", "SimSun", serif;
+  --body: "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1220; --panel: #181C2E; --ink: #E9EBF4; --muted: #9CA2BE; --line: #2F3552;
+    --accent: #FF6B9A; --on-accent: #1A0710; --h1: #FF6B9A; --h2: #5EA8FF; --h3: #63C77A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1220; --panel: #181C2E; --ink: #E9EBF4; --muted: #9CA2BE; --line: #2F3552;
+  --accent: #FF6B9A; --on-accent: #1A0710; --h1: #FF6B9A; --h2: #5EA8FF; --h3: #63C77A;
+  color-scheme: dark;
+}
+:root {
+  --read: var(--h2); --write: var(--h3); --pick: var(--accent);
+  --read-soft: color-mix(in srgb, var(--read) 10%, var(--panel));
+  --write-soft: color-mix(in srgb, var(--write) 10%, var(--panel));
+  --pick-soft: color-mix(in srgb, var(--pick) 10%, var(--panel));
+}
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.7; }
+.wrap { max-width: 920px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 48px 96px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 900; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(56px, 11vw, 96px); line-height: 1.12; letter-spacing: .04em; }
+h2 { font-size: clamp(28px, 4.6vw, 44px); line-height: 1.25; }
+h3 { font-size: 20px; line-height: 1.35; }
+p { margin: 0; }
+b { color: var(--ink); }
+.prose { max-width: 36em; }
+.muted { color: var(--muted); }
+.eyebrow { font-family: var(--mono); font-size: 13px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; }
+
+.r { color: var(--read); } .w { color: var(--write); } .p { color: var(--pick); }
+
+/* 开头 */
+header { display: grid; gap: 16px; padding-block: 24px 40px; }
+header h1 span { display: inline-block; }
+header h1 .dot { color: var(--line); padding-inline: .15em; }
+header .prose { font-size: 20px; }
+.example { font-family: var(--mono); font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.example .tok { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 4px 12px; }
+.example .arrow { color: var(--muted); }
+.example .target { border-color: var(--pick); background: var(--pick); color: var(--on-accent); font-weight: 700; }
+
+/* 每段之间与另外两页一样用细线分隔 */
+section { padding-block: 56px; border-top: 1px solid var(--line); display: grid; gap: 20px; }
+
+/* 口诀 */
+section.mnemonic { gap: 0; padding-block: 0 56px; border-top: 0; }
+.mn-row { display: grid; grid-template-columns: 4.6rem 1fr; gap: 16px; align-items: baseline; padding-block: 16px; border-bottom: 1px solid var(--line); }
+.mn-row:first-child { border-top: 1px solid var(--line); }
+.mn-key { font-family: var(--display); font-size: 40px; font-weight: 900; line-height: 1; }
+.mn-flow { font-size: 19px; font-weight: 700; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; min-width: 0; }
+.mn-flow .sep { color: var(--muted); font-weight: 500; }
+.mn-flow small { flex-basis: 100%; color: var(--muted); font-family: var(--body); font-weight: 400; font-size: 15px; }
+
+/* 全景图：与另外两页的 figure 同样式 */
+.diagram { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
+.diagram svg { display: block; width: 100%; min-width: 640px; height: auto; }
+svg text { font-family: var(--body); fill: var(--ink); }
+svg .t-sm { font-size: 13px; fill: var(--muted); }
+svg .t-md { font-size: 15px; font-weight: 700; }
+svg .t-lg { font-size: 17px; font-weight: 700; }
+svg .t-mono { font-family: var(--mono); font-size: 14px; font-weight: 500; }
+svg .box { fill: var(--bg); stroke: var(--line); stroke-width: 1.5; }
+svg .box-r { fill: var(--read-soft); stroke: var(--read); stroke-width: 2; }
+svg .box-w { fill: var(--write-soft); stroke: var(--write); stroke-width: 2; }
+svg .box-p { fill: var(--pick-soft); stroke: var(--pick); stroke-width: 2.5; }
+svg .frame-r { fill: none; stroke: var(--read); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .frame-w { fill: none; stroke: var(--write); stroke-width: 1.5; stroke-dasharray: 6 5; }
+svg .edge { stroke: var(--muted); stroke-width: 2; fill: none; }
+svg .edge-x { stroke: var(--read); stroke-width: 3; fill: none; }
+svg .head { fill: var(--muted); }
+svg .head-x { fill: var(--read); }
+svg .badge { fill: var(--ink); }
+svg .badge-t { fill: var(--bg); font-size: 13px; font-weight: 700; font-family: var(--mono); }
+svg .lbl-r { fill: var(--read); font-weight: 700; }
+svg .lbl-w { fill: var(--write); font-weight: 700; }
+svg .lbl-p { fill: var(--pick); font-weight: 700; }
+
+/* 阶段段落 */
+.phase-head { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.phase-head .big { font-family: var(--display); font-size: clamp(48px, 8vw, 72px); font-weight: 900; line-height: 1; }
+.stations { display: grid; gap: 16px; }
+.station { display: grid; grid-template-columns: 2.6rem 1fr; gap: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+.station > div { min-width: 0; display: grid; gap: 8px; }
+.num { font-family: var(--mono); font-weight: 700; font-size: 15px; width: 2.3rem; height: 2.3rem; border-radius: 50%; display: grid; place-items: center; color: var(--on-accent); }
+.num.r { background: var(--read); } .num.w { background: var(--write); } .num.p { background: var(--pick); }
+.station .tech { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+.kv { display: grid; grid-template-columns: 4.5em 1fr; gap: 6px 12px; font-size: 16px; margin: 0; }
+.kv dt { color: var(--muted); font-size: 14px; font-weight: 700; padding-top: 2px; }
+.kv dd { margin: 0; min-width: 0; color: var(--muted); }
+.ref { font-size: 13px; color: var(--muted); font-family: var(--mono); }
+
+/* 包装 & 表格 */
+.wrapper-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; display: grid; gap: 10px; align-content: start; }
+.panel > p:not(.ref) { color: var(--muted); font-size: 16px; }
+.formula { font-family: var(--mono); font-size: 15px; color: var(--muted); background: var(--bg); border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; justify-self: start; max-width: 100%; overflow-x: auto; white-space: nowrap; }
+.table-wrap { overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; }
+table { width: 100%; min-width: 560px; border-collapse: collapse; font-size: 15px; }
+th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--muted); font-weight: 700; font-size: 14px; }
+td { color: var(--muted); }
+td:first-child { white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+
+/* 自测 */
+.quiz { display: grid; gap: 12px; }
+details { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; }
+summary { cursor: pointer; font-weight: 700; list-style-position: outside; margin-left: 1em; }
+summary::marker { color: var(--accent); }
+summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+details[open] summary { margin-bottom: 8px; }
+details .ans { color: var(--muted); font-size: 16px; }
+
+footer { border-top: 1px solid var(--line); padding-top: 28px; color: var(--muted); font-size: 14px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@media (max-width: 720px) {
+  section { padding-block: 40px; }
+  section.mnemonic { padding-block: 0 40px; }
+}
+@media (max-width: 520px) {
+  .mn-row { grid-template-columns: 3rem 1fr; gap: 10px; }
+  .mn-key { font-size: 32px; }
+  .station { grid-template-columns: 1fr; }
+  .kv { grid-template-columns: 1fr; gap: 0; }
+  .kv dd { margin-bottom: 6px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  details[open] .ans { animation: fade .25s ease-out; }
+  @keyframes fade { from { opacity: .4; } to { opacity: 1; } }
+}
+
+/* 版本切换条：简易版 (simple.html)、深入版 (index.html)、读·写·选 (read-write-pick.html) 是三个独立页面 */
+.ver { position: sticky; top: 0; z-index: 10; display: flex; justify-content: center; padding: 10px 16px; background: color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.ver-seg { display: inline-flex; gap: 4px; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 999px; }
+.ver-seg a { font: 700 15px/1 var(--body); color: var(--muted); text-decoration: none; border-radius: 999px; padding: 9px 18px; }
+.ver-seg a small { font-weight: 500; font-size: 12px; margin-left: 6px; }
+.ver-seg a[aria-current="page"] { background: var(--accent); color: var(--on-accent); }
+@media (max-width: 520px) { .ver-seg a { padding: 9px 12px; } .ver-seg a small { display: none; } }
+</style>
+</head>
+<body>
+
+<nav class="ver" aria-label="版本">
+  <div class="ver-seg">
+    <a href="simple.html">简易版<small>10 分钟</small></a>
+    <a href="index.html">深入版<small>完整推理</small></a>
+    <a href="read-write-pick.html" aria-current="page">读 · 写 · 选<small>流程速查</small></a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">ATTENTION IS ALL YOU NEED · 2017 · 一次翻译的完整旅程</div>
+    <h1><span class="r">读</span><span class="dot">·</span><span class="w">写</span><span class="dot">·</span><span class="p">选</span></h1>
+    <p class="prose muted">把 Transformer 翻译一个词的全过程压缩成三个字。下面始终用同一个例子：英文原文已经读完，德文写到了一半，模型要决定下一个词。</p>
+    <div class="example" aria-label="例子">
+      <span class="tok">I love you</span>
+      <span class="arrow">→</span>
+      <span class="tok">&lt;开始&gt; Ich</span>
+      <span class="arrow">→</span>
+      <span class="tok target">liebe ?</span>
+    </div>
+  </header>
+
+  <section class="mnemonic" aria-label="口诀">
+    <div class="mn-row">
+      <div class="mn-key r">读</div>
+      <div class="mn-flow"><span>开会</span><span class="sep">→</span><span>思考</span><small>编码器：自注意力 → FFN，×6 层</small></div>
+    </div>
+    <div class="mn-row">
+      <div class="mn-key w">写</div>
+      <div class="mn-flow"><span>回顾自己</span><span class="sep">→</span><span>看原文</span><span class="sep">→</span><span>思考</span><small>解码器：掩码自注意力 → 交叉注意力 → FFN，×6 层</small></div>
+    </div>
+    <div class="mn-row">
+      <div class="mn-key p">选</div>
+      <div class="mn-flow"><span>全词表投票</span><small>向量 → 每个词的分数 → softmax → 选出 liebe</small></div>
+    </div>
+  </section>
+
+  <section class="phase">
+    <h2>全景图</h2>
+    <div class="diagram">
+      <svg viewBox="0 0 760 600" role="img" aria-label="Transformer 读写选流程图">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+          <marker id="ahx" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head-x" d="M0,0 L10,5 L0,10 z"/></marker>
+        </defs>
+
+        <!-- 读 -->
+        <text x="40" y="18" class="t-lg lbl-r">读 · 编码器</text>
+        <rect x="40" y="32" width="290" height="44" rx="8" class="box"/>
+        <text x="185" y="60" text-anchor="middle" class="t-mono">I  love  you</text>
+        <line x1="185" y1="76" x2="185" y2="102" class="edge" marker-end="url(#ah)"/>
+        <rect x="40" y="104" width="290" height="52" rx="8" class="box-r"/>
+        <circle cx="62" cy="130" r="12" class="badge"/><text x="62" y="134" text-anchor="middle" class="badge-t">1</text>
+        <text x="196" y="128" text-anchor="middle" class="t-md">词向量 + 位置编码</text>
+        <text x="196" y="147" text-anchor="middle" class="t-sm">注意力不在乎顺序，要补上位置</text>
+        <line x1="185" y1="156" x2="185" y2="186" class="edge" marker-end="url(#ah)"/>
+        <rect x="28" y="188" width="314" height="200" rx="12" class="frame-r"/>
+        <text x="330" y="208" text-anchor="end" class="t-sm lbl-r">× 6 层</text>
+        <circle cx="62" cy="214" r="12" class="badge"/><text x="62" y="218" text-anchor="middle" class="badge-t">2</text>
+        <rect x="60" y="232" width="250" height="56" rx="8" class="box-r"/>
+        <text x="185" y="256" text-anchor="middle" class="t-md">开会：多头自注意力</text>
+        <text x="185" y="276" text-anchor="middle" class="t-sm">love 去看 I 和 you</text>
+        <line x1="185" y1="288" x2="185" y2="306" class="edge" marker-end="url(#ah)"/>
+        <rect x="60" y="308" width="250" height="56" rx="8" class="box-r"/>
+        <text x="185" y="332" text-anchor="middle" class="t-md">思考：FFN</text>
+        <text x="185" y="352" text-anchor="middle" class="t-sm">每个词独自加工，造出新特征</text>
+        <text x="185" y="420" text-anchor="middle" class="t-sm">整句英文只算一次</text>
+        <text x="185" y="440" text-anchor="middle" class="t-sm">之后每写一个德文词都复用</text>
+
+        <!-- 编码器 → 交叉注意力 -->
+        <path d="M342,300 C390,300 390,402 436,402" class="edge-x" marker-end="url(#ahx)"/>
+        <text x="392" y="334" text-anchor="middle" class="t-sm lbl-r">K、V</text>
+        <text x="392" y="352" text-anchor="middle" class="t-sm">英文的理解</text>
+
+        <!-- 写 -->
+        <text x="440" y="18" class="t-lg lbl-w">写 · 解码器</text>
+        <rect x="440" y="32" width="290" height="44" rx="8" class="box"/>
+        <text x="585" y="60" text-anchor="middle" class="t-mono">&lt;开始&gt;  Ich</text>
+        <line x1="585" y1="76" x2="585" y2="102" class="edge" marker-end="url(#ah)"/>
+        <rect x="440" y="104" width="290" height="52" rx="8" class="box-w"/>
+        <circle cx="462" cy="130" r="12" class="badge"/><text x="462" y="134" text-anchor="middle" class="badge-t">3</text>
+        <text x="596" y="128" text-anchor="middle" class="t-md">词向量 + 位置编码</text>
+        <text x="596" y="147" text-anchor="middle" class="t-sm">和第 1 站一样</text>
+        <line x1="585" y1="156" x2="585" y2="186" class="edge" marker-end="url(#ah)"/>
+        <rect x="428" y="188" width="314" height="290" rx="12" class="frame-w"/>
+        <text x="730" y="208" text-anchor="end" class="t-sm lbl-w">× 6 层</text>
+        <circle cx="462" cy="262" r="12" class="badge"/><text x="462" y="266" text-anchor="middle" class="badge-t">4</text>
+        <rect x="480" y="232" width="240" height="56" rx="8" class="box-w"/>
+        <text x="600" y="256" text-anchor="middle" class="t-md">回顾自己：掩码自注意力</text>
+        <text x="600" y="276" text-anchor="middle" class="t-sm">只看已写的德文，不看未来</text>
+        <line x1="600" y1="288" x2="600" y2="372" class="edge" marker-end="url(#ah)"/>
+        <circle cx="462" cy="402" r="12" class="badge"/><text x="462" y="406" text-anchor="middle" class="badge-t">5</text>
+        <rect x="480" y="374" width="240" height="56" rx="8" class="box-w"/>
+        <text x="600" y="398" text-anchor="middle" class="t-md">看原文：交叉注意力</text>
+        <text x="600" y="418" text-anchor="middle" class="t-sm">Q = 德文，K/V = 英文 → 看向 love</text>
+        <!-- FFN 在交叉注意力右侧下方，避免与连线交叉 -->
+        <line x1="600" y1="430" x2="600" y2="440" class="edge"/>
+        <circle cx="462" cy="460" r="12" class="badge"/><text x="462" y="464" text-anchor="middle" class="badge-t">6</text>
+        <rect x="480" y="440" width="240" height="30" rx="8" class="box-w"/>
+        <text x="600" y="461" text-anchor="middle" class="t-md">思考：FFN</text>
+        <line x1="585" y1="478" x2="585" y2="514" class="edge" marker-end="url(#ah)"/>
+
+        <!-- 选 -->
+        <rect x="440" y="516" width="290" height="68" rx="10" class="box-p"/>
+        <circle cx="462" cy="550" r="12" class="badge"/><text x="462" y="554" text-anchor="middle" class="badge-t">7</text>
+        <text x="596" y="542" text-anchor="middle" class="t-lg lbl-p">选：全词表投票</text>
+        <text x="596" y="566" text-anchor="middle" class="t-mono">liebe 0.69 · dich 0.19 · …</text>
+
+        <text x="40" y="520" class="t-sm">每个子层外面都包着：</text>
+        <text x="40" y="544" class="t-mono">LayerNorm( X + 子层(X) )</text>
+        <text x="40" y="568" class="t-sm">残差 = 梯度的高速公路；LayerNorm = 数值稳定</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- 读 -->
+  <section class="phase" aria-labelledby="h-read">
+    <div class="phase-head"><span class="big r">读</span><h2 id="h-read">编码器：把英文读懂</h2></div>
+    <div class="stations">
+      <article class="station">
+        <span class="num r">1</span>
+        <div>
+          <h3>词向量 + 位置编码</h3>
+          <p class="tech">Embedding + Positional Encoding</p>
+          <dl class="kv">
+            <dt>做什么</dt><dd>I、love、you 各自变成 512 个数的向量，再<b>加上</b>表示位置的向量。</dd>
+            <dt>为什么</dt><dd>注意力本质是加权求和，加法不在乎顺序。不补位置，“猫追狗”和“狗追猫”在模型眼里一模一样。</dd>
+            <dt>比喻</dt><dd>一只有很多根指针的钟：秒针区分相邻的词，时针区分远处的词，指针组合起来让每个位置独一无二。</dd>
+          </dl>
+          <p class="ref">sin/cos 编码，值始终在 −1 到 1 之间</p>
+        </div>
+      </article>
+      <article class="station">
+        <span class="num r">2</span>
+        <div>
+          <h3>开会 → 思考（叠 6 层）</h3>
+          <p class="tech">Multi-Head Self-Attention → Feed-Forward Network</p>
+          <dl class="kv">
+            <dt>开会</dt><dd>love 拿自己的 Q 去和每个词的 K 打分，按分数混合各词的 V，弄清“谁爱谁”。8 个头各问各的问题，避免注意力被摊平。</dd>
+            <dt>思考</dt><dd>每个词独自用 2048 条“如果……而且……就……”规则加工收集来的信息，产生原料里没有的新特征。</dd>
+            <dt>为什么</dt><dd>注意力负责<b>搬运</b>：输出是各词 V 的加权平均，只能按比例混合已有的东西，头再多也一样。FFN 带 ReLU，才能把收集来的信息组合成<b>新特征</b>。两者缺一不可。</dd>
+            <dt>叠 6 层</dt><dd>8 个头是同一层里<b>并排</b>的几组注意力，同时看同一份输入；6 层是<b>上下叠放</b>，每层在上一层的结果上再开会、再思考。为什么两样都要，见深入版第 6 节 ④。</dd>
+          </dl>
+          <p class="ref">整句英文只算一次，结果供解码器反复使用</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 写 -->
+  <section class="phase" aria-labelledby="h-write">
+    <div class="phase-head"><span class="big w">写</span><h2 id="h-write">解码器：一边回顾，一边看原文</h2></div>
+    <div class="stations">
+      <article class="station">
+        <span class="num w">3</span>
+        <div>
+          <h3>词向量 + 位置编码</h3>
+          <p class="tech">和第 1 站相同，处理的是已经写出的 &lt;开始&gt; Ich</p>
+        </div>
+      </article>
+      <article class="station">
+        <span class="num w">4</span>
+        <div>
+          <h3>回顾自己：掩码自注意力</h3>
+          <p class="tech">Masked Self-Attention · Q、K、V 都来自德文</p>
+          <dl class="kv">
+            <dt>做什么</dt><dd>Ich 回看已经写出的德文，只能看自己和之前的词。</dd>
+            <dt>为什么</dt><dd>训练时整句答案一次喂进去。不遮住未来，模型会学会“抄答案”，到了真正生成时没有答案可抄就崩了。</dd>
+            <dt>怎么做</dt><dd>softmax 之前把未来位置的分数设为 −∞。e<sup>−∞</sup> = 0，剩下的权重仍然自动加起来等于 1。</dd>
+          </dl>
+        </div>
+      </article>
+      <article class="station">
+        <span class="num w">5</span>
+        <div>
+          <h3>看原文：交叉注意力</h3>
+          <p class="tech">Encoder–Decoder Attention · Q 来自德文，K、V 来自编码器</p>
+          <dl class="kv">
+            <dt>做什么</dt><dd>Ich 问：“我后面该接什么？原文里对应哪里？”然后重点看向 <b>love</b>。</dd>
+            <dt>为什么</dt><dd>I 已经翻成了 Ich，下一个该译的就是 love。谁提问谁就是 Q，去哪查资料哪里就是 K、V。</dd>
+          </dl>
+          <p class="ref">这一步就是 2015 年的“注意力外挂”：写的时候回头看原文</p>
+        </div>
+      </article>
+      <article class="station">
+        <span class="num w">6</span>
+        <div>
+          <h3>思考：FFN</h3>
+          <p class="tech">和编码器里的 FFN 作用相同：把注意力搬来的信息加工成新特征。第 4 到 6 站一起叠 6 层。</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- 选 -->
+  <section class="phase" aria-labelledby="h-pick">
+    <div class="phase-head"><span class="big p">选</span><h2 id="h-pick">输出：全词表投票</h2></div>
+    <div class="stations">
+      <article class="station">
+        <span class="num p">7</span>
+        <div>
+          <h3>向量 → 分数 → 概率 → 选词</h3>
+          <p class="tech">Linear + Softmax · 词表约 37000 个词</p>
+          <dl class="kv">
+            <dt>做什么</dt><dd>Ich 位置的最终向量和<b>词表里每个德文词</b>各做一次点积得到分数，softmax 变成概率，选出 liebe（实际用 beam search 保留 4 条候选）。</dd>
+            <dt>不是</dt><dd>不是去英文原文里复制。原文是英文，而且翻译不是一词对一词。交叉注意力只搬来 love 的<b>含义</b>，选哪个词由这一步决定。</dd>
+          </dl>
+          <div class="formula">liebe 0.693 · dich 0.185 · Ich 0.043 · habe 0.034 · Hund 0.021 · love 0.015</div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="phase" aria-labelledby="h-wrap">
+    <h2 id="h-wrap">每个子层外面的包装</h2>
+    <div class="wrapper-grid">
+      <div class="panel">
+        <h3>残差连接</h3>
+        <div class="formula">X + 子层(X)</div>
+        <p>给梯度一条直通的高速公路。没有它，学习信号每往下穿过一层都要打一次折。假设每层打五折，10 层后只剩约 1/1000（0.5¹⁰ ≈ 1/1024）；有了它，总有一条乘以 1 的路。</p>
+        <p class="ref">也是所有子层都必须输出 512 维的原因：形状相同才能相加</p>
+      </div>
+      <div class="panel">
+        <h3>LayerNorm</h3>
+        <div class="formula">LayerNorm( X + 子层(X) )</div>
+        <p>把每个词的 512 个数拉回平均 0、波动 1 的范围，防止越加越大导致饱和与梯度不稳。</p>
+        <p class="ref">原论文用 Post-LN；后来的 GPT 类模型改成 Pre-LN：X + 子层(LN(X))</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="phase" aria-labelledby="h-train">
+    <h2 id="h-train">训练时和生成时有什么不同</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>训练</th><th>生成</th></tr></thead>
+        <tbody>
+          <tr><td><b>德文输入</b></td><td>标准答案整句一次喂入</td><td>只有已写出的部分，写一个词喂回去一次</td></tr>
+          <tr><td><b>是否并行</b></td><td>所有位置同时预测，靠掩码防偷看</td><td>一个词一个词串行</td></tr>
+          <tr><td><b>为什么</b></td><td>每个词需要的输入一开始就全部已知</td><td>后面的词还没产生，前提不成立</td></tr>
+          <tr><td><b>额外技巧</b></td><td>Dropout 0.1、标签平滑 0.1</td><td>全部关闭；用 beam search</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+
+  <section class="phase" aria-labelledby="h-quiz">
+    <h2 id="h-quiz">自测：先想，再点开</h2>
+    <div class="quiz">
+      <details><summary>为什么必须加位置编码？</summary><p class="ans">因为注意力是<b>加权求和</b>，不在乎词的顺序，必须把顺序信息补回来。</p></details>
+      <details><summary>编码器每层里，love 先后经过哪两个子层？</summary><p class="ans"><b>多头自注意力</b>（开会，收集 I 和 you 的信息）→ <b>FFN</b>（独自加工）。</p></details>
+      <details><summary>解码器里 Ich 先做哪种注意力？能看什么、不能看什么？</summary><p class="ans"><b>掩码自注意力</b>：能看 &lt;开始&gt; 和自己，不能看还没写的词。</p></details>
+      <details><summary>交叉注意力里 Q、K、V 各来自哪？Ich 会看向哪个词？</summary><p class="ans">Q 来自<b>德文</b>，K、V 来自<b>编码器输出的英文</b>；看向 <b>love</b>，因为 I 已经译成 Ich。</p></details>
+      <details><summary>第 7 站，最终向量要和什么打分？</summary><p class="ans">和<b>词表里的每个词</b>打分，softmax 后选出 liebe。</p></details>
+      <details><summary>子层外面的 +X 叫什么？为什么必不可少？</summary><p class="ans"><b>残差连接</b>，给梯度一条直通高速公路，网络再深也学得动。</p></details>
+      <details><summary>为什么训练能并行，生成却只能一个词一个词来？</summary><p class="ans">每个词的计算只依赖<b>本层输入 X</b>。训练时 X 全部已知；生成时后面的词还没产生。</p></details>
+    </div>
+  </section>
+
+  <footer>Vaswani et al., “Attention Is All You Need”, NeurIPS 2017 · 例句中的概率仅作示意</footer>
+</div>
+</body>
+</html>
